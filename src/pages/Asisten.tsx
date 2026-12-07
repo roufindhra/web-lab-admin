@@ -26,7 +26,7 @@ const SEARCH_DEBOUNCE_MS = 400;
 
 const ASISTEN_STORAGE_KEY = "sudah_lihat_walkthrough_asisten";
 
-type StatusFilter = "semua" | "asisten" | "asisten_nonaktif" | "bukan";
+type StatusFilter = "asisten" | "asisten_nonaktif" | "bukan" |  "semua" ;
 
 const STATUS_FILTER_ROLE: Record<
   Exclude<StatusFilter, "semua">,

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   praktikumService,
   kurikulumService,
@@ -177,9 +178,16 @@ export default function PenilaianSection({
         <h2 className="text-lg font-bold text-(--md-sys-color-on-surface)">
           Rule Penilaian (Pertemuan)
         </h2>
-        <Button variant="filled" size="sm" onClick={openCreate}>
-          + Tambah Pertemuan
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to={`/praktikum/${slug}/ujian`}>
+            <Button variant="outlined" size="sm">
+              Penilaian Ujian
+            </Button>
+          </Link>
+          <Button variant="filled" size="sm" onClick={openCreate}>
+            + Tambah Pertemuan
+          </Button>
+        </div>
       </div>
 
       <SortSummary

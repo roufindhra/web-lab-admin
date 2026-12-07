@@ -12,6 +12,7 @@ import PeminjamanPage from '@/pages/AlatPeminjaman'
 import HargaSewaPage from '@/pages/HargaSewa'
 import PraktikumPage from '@/pages/Praktikum'
 import PraktikumDetail from '@/pages/PraktikumDetail'
+import PraktikumUjian from '@/pages/PraktikumUjian'
 import Kurikulum from '@/pages/Kurikulum'
 import KurikulumDetail from '@/pages/KurikulumDetail'
 import PengaturanAkun from '@/pages/PengaturanAkun'
@@ -67,6 +68,14 @@ export default function App() {
               element={
                 <PraktikumRoute>
                   <PraktikumDetail />
+                </PraktikumRoute>
+              }
+            />
+            <Route
+              path="praktikum/:slug/ujian"
+              element={
+                <PraktikumRoute>
+                  <PraktikumUjian />
                 </PraktikumRoute>
               }
             />
