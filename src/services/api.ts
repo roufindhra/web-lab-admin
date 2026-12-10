@@ -51,6 +51,55 @@ function notifyGlobalHandler(error: ApiError, silent: boolean): void {
   }
 }
 
+export async function downloadApi(
+  path: string,
+  options: ApiRequestOptions = {},
+): Promise<{ blob: Blob; filename: string | null }> {
+  const { silent = false, ...requestOptions } = options;
+  const headers: Record<string, string> = {
+    Accept: "application/json, application/octet-stream",
+    ...(requestOptions.headers as Record<string, string>),
+  };
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let response: Response;
+  try {
+    response = await fetch(`${BASE_URL}${path}`, {
+      ...requestOptions,
+      headers,
+    });
+  } catch {
+    const error = new ApiError(0, "Tidak dapat terhubung ke server.");
+    notifyGlobalHandler(error, silent);
+    throw error;
+  }
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    if (response.status === 401) removeToken();
+
+    const fieldErrors =
+      typeof data?.errors === "object" && data?.errors !== null
+        ? (data.errors as Record<string, string[]>)
+        : undefined;
+    const message =
+      (data?.message as string) ??
+      (fieldErrors ? Object.values(fieldErrors).flat().join(" ") : "Terjadi kesalahan.");
+    const error = new ApiError(response.status, message, fieldErrors);
+    notifyGlobalHandler(error, silent);
+    throw error;
+  }
+
+  const disposition = response.headers.get("Content-Disposition") ?? "";
+  const match = disposition.match(/filename="?([^"]+)"?/i);
+
+  return {
+    blob: await response.blob(),
+    filename: match?.[1] ?? null,
+  };
+}
+
 export async function api<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
   const { silent = false, ...requestOptions } = options
 
