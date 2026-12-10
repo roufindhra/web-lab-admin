@@ -14,27 +14,76 @@ import type { ApiUjian } from "@/services";
 
 interface UjianFormDialogProps {
   ujian?: ApiUjian | null;
+  /** Semua plug praktikum + opsi "Semua plug". */
   plugOptions: SelectOption[];
+  /** Plug yang diampu asisten (untuk ujian non-UTS/UAS). */
+  plugAmpuOptions: SelectOption[];
+  isDosen: boolean;
+  /** Edit ujian yang sudah boleh diakses: UTS/UAS tidak dibatasi plug. */
+  lintasPlug?: boolean;
   error?: string | null;
   onClose: () => void;
   onSubmit: (info: UjianInfo) => void;
 }
 
+function opsiUntukTipe(
+  tipe: TipeUjian,
+  isDosen: boolean,
+  lintasPlug: boolean,
+  plugOptions: SelectOption[],
+  plugAmpuOptions: SelectOption[],
+): SelectOption[] {
+  const bolehSemuaPlug = isDosen || (lintasPlug && (tipe === "uts" || tipe === "uas"));
+
+  return bolehSemuaPlug ? plugOptions : plugAmpuOptions;
+}
+
 export function UjianFormDialog({
   ujian,
   plugOptions,
+  plugAmpuOptions,
+  isDosen,
+  lintasPlug = false,
   error: errorProp,
   onClose,
   onSubmit,
 }: UjianFormDialogProps) {
   const [nama, setNama] = useState(ujian?.nama ?? "");
   const [tipe, setTipe] = useState<TipeUjian>(ujian?.tipe ?? "uas");
-  const [plug, setPlug] = useState(
-    ujian?.plug ?? plugOptions[0]?.value ?? "",
-  );
+  const [plug, setPlug] = useState(() => {
+    if (ujian) return ujian.plug ?? "";
+
+    if (isDosen) return "";
+
+    return plugAmpuOptions.find((option) => option.value !== "")?.value ?? "";
+  });
   const [tanggal, setTanggal] = useState(ujian?.tanggal ?? "");
   const [status, setStatus] = useState<UjianStatus>(ujian?.status ?? "draft");
   const [error, setError] = useState<string | null>(null);
+
+  const pilihanPlug = opsiUntukTipe(
+    tipe,
+    isDosen,
+    lintasPlug,
+    plugOptions,
+    plugAmpuOptions,
+  );
+
+  const gantiTipe = (value: TipeUjian) => {
+    setTipe(value);
+
+    const opsi = opsiUntukTipe(
+      value,
+      isDosen,
+      lintasPlug,
+      plugOptions,
+      plugAmpuOptions,
+    );
+
+    if (plug !== "" && !opsi.some((option) => option.value === plug)) {
+      setPlug(opsi.find((option) => option.value !== "")?.value ?? "");
+    }
+  };
 
   const simpan = () => {
     if (nama.trim() === "") {
@@ -70,7 +119,7 @@ export function UjianFormDialog({
           <Select
             label="Tipe"
             value={tipe}
-            onValueChange={(value) => setTipe(value as TipeUjian)}
+            onValueChange={(value) => gantiTipe(value as TipeUjian)}
             options={Object.entries(LABEL_TIPE_UJIAN).map(([value, label]) => ({
               value,
               label,
@@ -80,7 +129,7 @@ export function UjianFormDialog({
             label="Plug"
             value={plug}
             onValueChange={setPlug}
-            options={plugOptions}
+            options={pilihanPlug}
           />
           <Input
             label="Tanggal Ujian"

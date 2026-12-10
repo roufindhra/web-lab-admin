@@ -14,6 +14,7 @@ import PraktikumPage from '@/pages/Praktikum'
 import PraktikumDetail from '@/pages/PraktikumDetail'
 import PraktikumUjian from '@/pages/PraktikumUjian'
 import PraktikumUjianDetail from '@/pages/PraktikumUjianDetail'
+import PraktikumEksporKampus from '@/pages/PraktikumEksporKampus'
 import Kurikulum from '@/pages/Kurikulum'
 import KurikulumDetail from '@/pages/KurikulumDetail'
 import PengaturanAkun from '@/pages/PengaturanAkun'
@@ -86,6 +87,16 @@ export default function App() {
                 <PraktikumRoute>
                   <PraktikumUjianDetail />
                 </PraktikumRoute>
+              }
+            />
+            <Route
+              path="praktikum/:slug/ekspor-kampus"
+              element={
+                <DosenRoute>
+                  <PraktikumRoute>
+                    <PraktikumEksporKampus />
+                  </PraktikumRoute>
+                </DosenRoute>
               }
             />
             <Route

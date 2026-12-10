@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { praktikumService, ApiError, type Praktikum, type AssignMahasiswa, type Pertemuan } from '@/services'
 import { getFormErrorMessages } from '@/utils/errors'
 import PenilaianSection from '@/components/PenilaianSection'
@@ -7,7 +7,6 @@ import NilaiSidePanel from '@/components/NilaiSidePanel'
 import KelompokModal from '@/components/KelompokModal'
 import { EksporNilaiButton } from '@/components/ujian/EksporNilaiButton'
 import { EksporKampusButton } from '@/components/ujian/EksporKampusButton'
-import { PengaturanEksporKampusDialog } from '@/components/ujian/PengaturanEksporKampusDialog'
 import { useAdminAuth } from '@/contexts/AdminAuthContext'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Buttons'
@@ -25,6 +24,7 @@ export default function PraktikumDetail() {
 
 function Detail({ slug }: { slug?: string }) {
   const { canAmpuPlug, isDosen } = useAdminAuth()
+  const navigate = useNavigate()
   const [praktikum, setPraktikum] = useState<Praktikum | null>(null)
   const [pertemuan, setPertemuan] = useState<Pertemuan[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -37,7 +37,6 @@ function Detail({ slug }: { slug?: string }) {
 
   const [panelPlug, setPanelPlug] = useState<string | null>(null)
   const [kelompokPlug, setKelompokPlug] = useState<string | null>(null)
-  const [eksporSettingOpen, setEksporSettingOpen] = useState(false)
   const { sorts, toggleSort, removeSort, resetSort } = useTableSort([
     { column: 'kelompok', direction: 'asc' },
     { column: 'nim', direction: 'asc' },
@@ -170,7 +169,7 @@ function Detail({ slug }: { slug?: string }) {
             <Button
               variant="text"
               size="sm"
-              onClick={() => setEksporSettingOpen(true)}
+              onClick={() => navigate(`/praktikum/${praktikum.slug}/ekspor-kampus`)}
             >
               Pengaturan Ekspor
             </Button>
@@ -350,13 +349,6 @@ function Detail({ slug }: { slug?: string }) {
               loadMahasiswa(praktikum, panelPlug)
             }
           }}
-        />
-      )}
-
-      {eksporSettingOpen && (
-        <PengaturanEksporKampusDialog
-          slug={praktikum.slug}
-          onClose={() => setEksporSettingOpen(false)}
         />
       )}
 

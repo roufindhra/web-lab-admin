@@ -63,7 +63,7 @@ export default function PraktikumUjianDetail() {
 }
 
 function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
-  const { isDosen, ampuPlugs, canAmpuPlug } = useAdminAuth()
+  const { isDosen, ampuPlugs, canAccessPraktikum, canAmpuPlug } = useAdminAuth()
 
   const examId = ujianId ? Number(ujianId) : NaN
 
@@ -440,19 +440,36 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
     )
   }
 
-  const canEdit = canAmpuPlug(slug, exam.plug ?? undefined)
+  const lintasPlug = exam.tipe === 'uts' || exam.tipe === 'uas'
+  const canEdit = isDosen
+    ? true
+    : lintasPlug
+      ? canAccessPraktikum(slug)
+      : canAmpuPlug(slug, exam.plug ?? undefined)
   const terkunci = exam.status === 'selesai'
   const bolehUbah = canEdit && !terkunci
 
-  const plugsTersedia =
-    praktikum?.plugs.filter(
-      (jadwal) =>
-        isDosen || (ampuPlugs[slug ?? ''] ?? []).includes(jadwal.plug),
-    ) ?? []
+  const plugsTersedia = lintasPlug
+    ? (praktikum?.plugs ?? [])
+    : (praktikum?.plugs.filter(
+        (jadwal) =>
+          isDosen || (ampuPlugs[slug ?? ''] ?? []).includes(jadwal.plug),
+      ) ?? [])
 
   const plugOptions = [
-    ...(isDosen ? [{ value: '', label: 'Semua plug' }] : []),
+    ...(isDosen || lintasPlug ? [{ value: '', label: 'Semua plug' }] : []),
     ...plugsTersedia.map((jadwal) => ({
+      value: jadwal.plug,
+      label: jadwal.plug,
+    })),
+  ]
+
+  const plugAmpuOptions = [
+    ...(isDosen ? [{ value: '', label: 'Semua plug' }] : []),
+    ...(praktikum?.plugs.filter(
+      (jadwal) =>
+        isDosen || (ampuPlugs[slug ?? ''] ?? []).includes(jadwal.plug),
+    ) ?? []).map((jadwal) => ({
       value: jadwal.plug,
       label: jadwal.plug,
     })),
@@ -651,8 +668,8 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
           variant="outlined"
           size="sm"
           onClick={() => setInfoOpen(true)}
-          disabled={!canEdit}
-          title={canEdit ? undefined : 'Di luar plug ampuan Anda'}
+          disabled={!bolehUbah}
+          title={bolehUbah ? undefined : 'Anda tidak dapat mengubah ujian ini'}
         >
           Edit Info
         </Button>
@@ -789,6 +806,9 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
         <UjianFormDialog
           ujian={exam}
           plugOptions={plugOptions}
+          plugAmpuOptions={plugAmpuOptions}
+          isDosen={isDosen}
+          lintasPlug
           onClose={() => setInfoOpen(false)}
           onSubmit={handleInfo}
         />
