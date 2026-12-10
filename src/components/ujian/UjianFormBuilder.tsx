@@ -177,9 +177,9 @@ function SortableKomponenCard({
           <span className="font-semibold text-(--md-sys-color-on-surface)">
             {komponen.label}
           </span>
-          <span className="font-mono text-[11px] text-(--md-sys-color-on-surface-variant)">
+          {/* <span className="font-mono text-[11px] text-(--md-sys-color-on-surface-variant)">
             {komponen.key}
-          </span>
+          </span> */}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">

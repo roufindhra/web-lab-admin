@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Buttons";
-import { eksporKampusService, type BobotKampus } from "@/services";
+import {
+  eksporKampusService,
+  type BobotKampus,
+  type MappingAgenda,
+  type ModeEkspor,
+} from "@/services";
 import { getFormErrorMessages } from "@/utils/errors";
 
 interface PengaturanEksporKampusDialogProps {
@@ -42,6 +47,8 @@ export function PengaturanEksporKampusDialog({
   });
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [mode, setMode] = useState<ModeEkspor>("komponen");
+  const [mapping, setMapping] = useState<MappingAgenda[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
@@ -52,6 +59,8 @@ export function PengaturanEksporKampusDialog({
       .pengaturan(slug)
       .then((data) => {
         if (cancelled) return;
+        setMode(data.mode);
+        setMapping(data.mapping);
         setBobot({
           case_based: String(data.bobot.case_based),
           project_based: String(data.bobot.project_based),
@@ -89,12 +98,13 @@ export function PengaturanEksporKampusDialog({
     setSuccess(false);
 
     eksporKampusService
-      .simpanPengaturan(
-        slug,
-        Object.fromEntries(
+      .simpanPengaturan(slug, {
+        mode,
+        bobot: Object.fromEntries(
           KUNCI.map((kunci) => [kunci, Number(bobot[kunci]) || 0]),
         ) as unknown as BobotKampus,
-      )
+        mapping,
+      })
       .then(() => {
         setSuccess(true);
       })

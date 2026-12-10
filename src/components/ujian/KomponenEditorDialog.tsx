@@ -277,13 +277,13 @@ export function KomponenEditorDialog({
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
               <Input
-                label="Label Ujung Kiri"
+                label="Label Ujung Kiri (Min)"
                 value={labelMin}
                 onChange={(event) => setLabelMin(event.target.value)}
                 placeholder="Mis. Tidak tepat"
               />
               <Input
-                label="Label Ujung Kanan"
+                label="Label Ujung Kanan (Maks)"
                 value={labelMax}
                 onChange={(event) => setLabelMax(event.target.value)}
                 placeholder="Mis. Tepat"

@@ -82,6 +82,14 @@ function DaftarUjian({ slug }: { slug?: string }) {
     ) ?? []
 
   const plugOptions = [
+    { value: '', label: 'Semua plug' },
+    ...(praktikum?.plugs ?? []).map((jadwal) => ({
+      value: jadwal.plug,
+      label: jadwal.plug,
+    })),
+  ]
+
+  const plugAmpuOptions = [
     ...(isDosen ? [{ value: '', label: 'Semua plug' }] : []),
     ...plugsTersedia.map((jadwal) => ({
       value: jadwal.plug,
@@ -219,6 +227,7 @@ function DaftarUjian({ slug }: { slug?: string }) {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {ujianList.map((ujian) => {
             const bobot = totalBobot(ujian.komponen)
+            const bolehKelolaUjian = isDosen || ujian.status !== 'selesai'
             const cakupan = (['individu', 'kelompok', 'plug'] as const)
               .map((jenis) => ({
                 jenis,
@@ -283,12 +292,24 @@ function DaftarUjian({ slug }: { slug?: string }) {
                     symbol="✎"
                     label={`Edit info ${ujian.nama}`}
                     onClick={() => bukaEdit(ujian)}
+                    disabled={!bolehKelolaUjian}
+                    title={
+                      bolehKelolaUjian
+                        ? undefined
+                        : 'Ujian selesai hanya dapat diubah dosen'
+                    }
                   />
                   <ActionIconButton
                     symbol="🗑"
                     label={`Hapus ${ujian.nama}`}
                     tone="danger"
                     onClick={() => handleDelete(ujian)}
+                    disabled={!bolehKelolaUjian}
+                    title={
+                      bolehKelolaUjian
+                        ? undefined
+                        : 'Ujian selesai hanya dapat diubah dosen'
+                    }
                   />
                 </div>
               </Card>
@@ -301,6 +322,9 @@ function DaftarUjian({ slug }: { slug?: string }) {
         <UjianFormDialog
           ujian={editing}
           plugOptions={plugOptions}
+          plugAmpuOptions={plugAmpuOptions}
+          isDosen={isDosen}
+          lintasPlug={editing !== null}
           error={formError}
           onClose={() => {
             setDialogOpen(false)

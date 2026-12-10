@@ -1,7 +1,7 @@
 # Lab SGG Admin — Panel Admin Laboratorium
 
 **Proyek:** Lab SGG Admin
-**Versi:** 2.0.0
+**Versi:** 2.1.0
 
 Panel administrasi untuk Laboratorium Survei Geodesi dan Geometri UPN "Veteran" Yogyakarta. Aplikasi ini dipakai dosen dan asisten untuk mengelola praktikum, kurikulum, penilaian, inventaris alat, peminjaman, dan harga sewa.
 
@@ -75,6 +75,7 @@ Pendukung: Material Design 3 tokens, `@dnd-kit` (drag-and-drop), `exceljs` (eksp
 - Kategori resmi per komponen/parameter untuk ekspor format kampus.
 - Ekspor **Data Mentah** ke Excel.
 - Ekspor **Format Kampus** (server-side) dengan kolom Case-based, Project-based, Tugas, Kuis, ETS, EAS, Nilai Akhir, dan Huruf Mutu.
+- Konfigurasi ekspor kampus di halaman khusus: pilih mode **Per Komponen** atau **Per Agenda**, atur bobot 6 kategori, dan petakan card pertemuan/ujian ke kolom resmi lewat drag-and-drop.
 - Pengaturan bobot ekspor kampus per praktikum dan huruf mutu global.
 
 ### 7. Alat dan Peminjaman

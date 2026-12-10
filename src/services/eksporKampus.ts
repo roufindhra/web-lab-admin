@@ -1,23 +1,60 @@
 import { api, downloadApi } from "./api";
 
-export interface BobotKampus {
-  case_based: number;
-  project_based: number;
-  tugas: number;
-  kuis: number;
-  ets: number;
-  eas: number;
-}
+export type ModeEkspor = "komponen" | "agenda";
+
+export type KategoriKampus =
+  | "case_based"
+  | "project_based"
+  | "tugas"
+  | "kuis"
+  | "ets"
+  | "eas";
+
+export type BobotKampus = Record<KategoriKampus, number>;
 
 export interface HurufMutu {
   min: number;
   huruf: string;
 }
 
+export interface AgendaEkspor {
+  key: string;
+  tipe: "pertemuan" | "ujian";
+  id: number;
+  kode: string;
+  label: string;
+  bobot: number;
+  kategori_saran: KategoriKampus | null;
+  jumlah_item: number;
+  plug: string | null;
+}
+
+export interface MappingAgenda {
+  tipe: "pertemuan" | "ujian";
+  id: number;
+  kategori: KategoriKampus;
+  bobot: number;
+  urutan: number;
+}
+
 export interface PengaturanEksporKampus {
+  mode: ModeEkspor;
   bobot: BobotKampus;
+  mapping: MappingAgenda[];
+  agenda: AgendaEkspor[];
   huruf_mutu: HurufMutu[];
 }
+
+export interface SimpanPengaturanEksporInput {
+  mode: ModeEkspor;
+  bobot: BobotKampus;
+  mapping: MappingAgenda[];
+}
+
+export type SimpanPengaturanEksporResult = Pick<
+  PengaturanEksporKampus,
+  "mode" | "bobot" | "mapping"
+>;
 
 const base = (slug: string) =>
   `/api/admin/praktikum/${encodeURIComponent(slug)}/ekspor-kampus`;
@@ -29,17 +66,12 @@ export const eksporKampusService = {
 
   async simpanPengaturan(
     slug: string,
-    bobot: BobotKampus,
-  ): Promise<BobotKampus> {
-    const response = await api<{ bobot: BobotKampus }>(
-      `${base(slug)}/pengaturan`,
-      {
-        method: "PUT",
-        body: JSON.stringify({ bobot }),
-      },
-    );
-
-    return response.bobot;
+    payload: SimpanPengaturanEksporInput,
+  ): Promise<SimpanPengaturanEksporResult> {
+    return api<SimpanPengaturanEksporResult>(`${base(slug)}/pengaturan`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
   },
 
   async unduh(slug: string): Promise<{ blob: Blob; filename: string }> {
