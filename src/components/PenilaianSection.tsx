@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   praktikumService,
   kurikulumService,
@@ -19,6 +20,10 @@ import { SortSummary } from "@/components/ui/SortSummary";
 import { SortableTh } from "@/components/ui/SortableTh";
 import { useTableSort } from "@/hooks/useTableSort";
 import { sortRows } from "@/utils/tableSort";
+import {
+  LABEL_KATEGORI_RESMI,
+  type KategoriResmi,
+} from "@/utils/ujian";
 
 interface FormState {
   nomor: string;
@@ -26,7 +31,7 @@ interface FormState {
   tanggal_mulai: string;
   tanggal_selesai: string;
   bobot: string;
-  parameter: { nama: string; bobot: string }[];
+  parameter: { nama: string; bobot: string; kategoriResmi: string }[];
 }
 
 const EMPTY_FORM: FormState = {
@@ -35,7 +40,7 @@ const EMPTY_FORM: FormState = {
   tanggal_mulai: "",
   tanggal_selesai: "",
   bobot: "1",
-  parameter: [{ nama: "", bobot: "" }],
+  parameter: [{ nama: "", bobot: "", kategoriResmi: "" }],
 };
 
 export default function PenilaianSection({
@@ -73,7 +78,7 @@ export default function PenilaianSection({
   );
 
   const [materiList, setMateriList] = useState<KurikulumMateri[]>([]);
-  const [isLoadingMateri, setIsLoadingMateri] = useState(false);
+  const [isLoadingMateri, setIsLoadingMateri] = useState(true);
 
   const totalBobot = form.parameter.reduce(
     (sum, p) => sum + (Number(p.bobot) || 0),
@@ -81,7 +86,6 @@ export default function PenilaianSection({
   );
 
   useEffect(() => {
-    setIsLoadingMateri(true);
     kurikulumService
       .getAll(slug)
       .then(setMateriList)
@@ -111,6 +115,7 @@ export default function PenilaianSection({
       parameter: item.parameter.map((p) => ({
         nama: p.nama,
         bobot: String(p.bobot),
+        kategoriResmi: p.kategoriResmi ?? "",
       })),
     });
     setFormError(null);
@@ -123,7 +128,14 @@ export default function PenilaianSection({
 
     const parameter: ParameterPenilaian[] = form.parameter
       .filter((p) => p.nama.trim() !== "")
-      .map((p) => ({ nama: p.nama.trim(), bobot: Number(p.bobot) }));
+      .map((p) => ({
+        nama: p.nama.trim(),
+        bobot: Number(p.bobot),
+        kategoriResmi:
+          p.kategoriResmi === ""
+            ? null
+            : (p.kategoriResmi as KategoriResmi),
+      }));
 
     const payload: PertemuanPayload = {
       nomor: Number(form.nomor),
@@ -177,9 +189,16 @@ export default function PenilaianSection({
         <h2 className="text-lg font-bold text-(--md-sys-color-on-surface)">
           Rule Penilaian (Pertemuan)
         </h2>
-        <Button variant="filled" size="sm" onClick={openCreate}>
-          + Tambah Pertemuan
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to={`/praktikum/${slug}/ujian`}>
+            <Button variant="outlined" size="sm">
+              Penilaian Ujian
+            </Button>
+          </Link>
+          <Button variant="filled" size="sm" onClick={openCreate}>
+            + Tambah Pertemuan
+          </Button>
+        </div>
       </div>
 
       <SortSummary
@@ -400,7 +419,10 @@ export default function PenilaianSection({
                 onClick={() =>
                   setForm((c) => ({
                     ...c,
-                    parameter: [...c.parameter, { nama: "", bobot: "" }],
+                    parameter: [
+                      ...c.parameter,
+                      { nama: "", bobot: "", kategoriResmi: "" },
+                    ],
                   }))
                 }
               >
@@ -410,7 +432,10 @@ export default function PenilaianSection({
 
             <div className="space-y-2">
               {form.parameter.map((param, index) => (
-                <div key={index} className="flex items-center gap-2">
+                <div
+                  key={index}
+                  className="flex flex-wrap items-end gap-2"
+                >
                   <Input
                     type="text"
                     value={param.nama}
@@ -423,7 +448,7 @@ export default function PenilaianSection({
                       }))
                     }
                     placeholder="mis. kehadiran"
-                    containerClassName="flex-1"
+                    containerClassName="min-w-40 flex-1"
                   />
                   <Input
                     type="number"
@@ -440,6 +465,26 @@ export default function PenilaianSection({
                     }
                     placeholder="%"
                     containerClassName="w-20"
+                  />
+                  <Select
+                    value={param.kategoriResmi}
+                    onValueChange={(value) =>
+                      setForm((c) => ({
+                        ...c,
+                        parameter: c.parameter.map((p, i) =>
+                          i === index
+                            ? { ...p, kategoriResmi: value }
+                            : p,
+                        ),
+                      }))
+                    }
+                    options={[
+                      { value: "", label: "Tanpa kategori" },
+                      ...Object.entries(LABEL_KATEGORI_RESMI).map(
+                        ([value, label]) => ({ value, label }),
+                      ),
+                    ]}
+                    containerClassName="w-40"
                   />
                   <Button
                     type="button"

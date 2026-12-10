@@ -34,6 +34,7 @@ export interface AssignMahasiswa {
 export interface ParameterPenilaian {
     nama: string
     bobot: number
+    kategoriResmi?: string | null
 }
 
 export interface PertemuanMateri {

@@ -5,6 +5,9 @@ import { getFormErrorMessages } from '@/utils/errors'
 import PenilaianSection from '@/components/PenilaianSection'
 import NilaiSidePanel from '@/components/NilaiSidePanel'
 import KelompokModal from '@/components/KelompokModal'
+import { EksporNilaiButton } from '@/components/ujian/EksporNilaiButton'
+import { EksporKampusButton } from '@/components/ujian/EksporKampusButton'
+import { PengaturanEksporKampusDialog } from '@/components/ujian/PengaturanEksporKampusDialog'
 import { useAdminAuth } from '@/contexts/AdminAuthContext'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Buttons'
@@ -21,7 +24,7 @@ export default function PraktikumDetail() {
 }
 
 function Detail({ slug }: { slug?: string }) {
-  const { canAmpuPlug } = useAdminAuth()
+  const { canAmpuPlug, isDosen } = useAdminAuth()
   const [praktikum, setPraktikum] = useState<Praktikum | null>(null)
   const [pertemuan, setPertemuan] = useState<Pertemuan[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -34,6 +37,7 @@ function Detail({ slug }: { slug?: string }) {
 
   const [panelPlug, setPanelPlug] = useState<string | null>(null)
   const [kelompokPlug, setKelompokPlug] = useState<string | null>(null)
+  const [eksporSettingOpen, setEksporSettingOpen] = useState(false)
   const { sorts, toggleSort, removeSort, resetSort } = useTableSort([
     { column: 'kelompok', direction: 'asc' },
     { column: 'nim', direction: 'asc' },
@@ -138,26 +142,42 @@ function Detail({ slug }: { slug?: string }) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <Link
-          to="/praktikum"
-          className="text-xs font-semibold text-(--md-sys-color-primary) hover:underline"
-        >
-          ← Kembali ke Daftar Praktikum
-        </Link>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <Link
+            to="/praktikum"
+            className="text-xs font-semibold text-(--md-sys-color-primary) hover:underline"
+          >
+            ← Kembali ke Daftar Praktikum
+          </Link>
 
-        <div className="mt-2 flex items-center gap-3">
-          <h1 className="text-2xl font-bold text-(--md-sys-color-on-surface)">
-            {praktikum.label}
-          </h1>
-          <Badge tone={praktikum.is_active ? 'success' : 'neutral'}>
-            {praktikum.is_active ? 'Aktif' : 'Nonaktif'}
-          </Badge>
+          <div className="mt-2 flex items-center gap-3">
+            <h1 className="text-2xl font-bold text-(--md-sys-color-on-surface)">
+              {praktikum.label}
+            </h1>
+            <Badge tone={praktikum.is_active ? 'success' : 'neutral'}>
+              {praktikum.is_active ? 'Aktif' : 'Nonaktif'}
+            </Badge>
+          </div>
+          <p className="mt-1 text-sm text-(--md-sys-color-on-surface-variant)">
+            Semester {praktikum.semester} &middot;{' '}
+            <span className="font-mono text-xs">/praktikum/{praktikum.slug}</span>
+          </p>
         </div>
-        <p className="mt-1 text-sm text-(--md-sys-color-on-surface-variant)">
-          Semester {praktikum.semester} &middot;{' '}
-          <span className="font-mono text-xs">/praktikum/{praktikum.slug}</span>
-        </p>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {isDosen && (
+            <Button
+              variant="text"
+              size="sm"
+              onClick={() => setEksporSettingOpen(true)}
+            >
+              Pengaturan Ekspor
+            </Button>
+          )}
+          <EksporNilaiButton praktikum={praktikum} />
+          <EksporKampusButton slug={praktikum.slug} />
+        </div>
       </div>
 
       <PenilaianSection
@@ -330,6 +350,13 @@ function Detail({ slug }: { slug?: string }) {
               loadMahasiswa(praktikum, panelPlug)
             }
           }}
+        />
+      )}
+
+      {eksporSettingOpen && (
+        <PengaturanEksporKampusDialog
+          slug={praktikum.slug}
+          onClose={() => setEksporSettingOpen(false)}
         />
       )}
 
