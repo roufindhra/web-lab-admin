@@ -86,8 +86,7 @@ function Layout({ slug }: { slug?: string }) {
             </Badge>
           </div>
           <p className="mt-1 text-sm text-(--md-sys-color-on-surface-variant)">
-            Semester {praktikum.semester} &middot;{' '}
-            <span className="font-mono text-xs">/praktikum/{praktikum.slug}</span>
+            Semester {praktikum.semester}
           </p>
         </div>
 

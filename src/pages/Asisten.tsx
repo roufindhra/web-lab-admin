@@ -113,6 +113,23 @@ export default function Asisten() {
     };
   }, [debouncedSearch, statusFilter, page, sorts, refreshKey]);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    praktikumService
+      .getAll()
+      .then((options) => {
+        if (!cancelled) setPraktikumOptions(options);
+      })
+      .catch(() => {
+        // Error sudah ditampilkan otomatis di modal global.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // driver.js buat walkthrough
 
   useEffect(() => {
@@ -266,6 +283,10 @@ export default function Asisten() {
 
   const hasActiveFilter = debouncedSearch || statusFilter !== "semua";
 
+  const namaPraktikum = (slug: string) =>
+    praktikumOptions.find((option) => option.slug === slug)?.label ??
+    "Praktikum";
+
   const statusFilters: { value: StatusFilter; label: string }[] = [
     { value: "semua", label: "Semua" },
     { value: "asisten", label: "Asisten Aktif" },
@@ -417,11 +438,12 @@ export default function Asisten() {
                                 key={slug}
                                 className="text-xs text-(--md-sys-color-on-surface-variant)"
                               >
-                                {slug}
+                                {namaPraktikum(slug)}
                                 {plugs.length > 0 && (
                                   <span className="opacity-70">
-                                    {" "}
-                                    · {plugs.join(", ")}
+                                    {" : ("}
+                                    {plugs.join(", ")}
+                                    {")"}
                                   </span>
                                 )}
                               </li>
@@ -530,7 +552,7 @@ export default function Asisten() {
                       className="rounded-(--md-sys-shape-corner-medium) border border-(--md-sys-color-outline-variant) p-3"
                     >
                       <Checkbox
-                        label={`${option.label} (${option.slug})`}
+                        label={option.label}
                         checked={checked}
                         disabled={!checked && !adaJadwal}
                         onCheckedChange={() => togglePengampu(option.slug)}

@@ -419,7 +419,7 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
           items={[
             { label: 'Praktikum', to: '/praktikum' },
             {
-              label: praktikum?.label ?? slug ?? 'Praktikum',
+              label: praktikum?.label ?? 'Praktikum',
               to: `/praktikum/${slug}`,
             },
             { label: 'Penilaian Ujian', to: `/praktikum/${slug}/ujian` },
@@ -607,7 +607,7 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
         items={[
           { label: 'Praktikum', to: '/praktikum' },
           {
-            label: praktikum?.label ?? slug ?? 'Praktikum',
+            label: praktikum?.label ?? 'Praktikum',
             to: `/praktikum/${slug}`,
           },
           { label: 'Penilaian Ujian', to: `/praktikum/${slug}/ujian` },

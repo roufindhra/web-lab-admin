@@ -250,7 +250,7 @@ function Workspace({ slug }: { slug?: string }) {
         items={[
           { label: 'Praktikum', to: '/praktikum' },
           {
-            label: praktikum?.label ?? slug ?? 'Praktikum',
+            label: praktikum?.label ?? 'Praktikum',
             to: `/praktikum/${slug}`,
           },
           { label: 'Ekspor Kampus' },

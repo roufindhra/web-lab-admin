@@ -746,7 +746,7 @@ export default function Students() {
                       className="rounded-(--md-sys-shape-corner-medium) border border-(--md-sys-color-outline-variant) p-3"
                     >
                       <Checkbox
-                        label={`${option.label} (${option.slug})`}
+                        label={option.label}
                         checked={checked}
                         disabled={!checked && !adaJadwal}
                         onCheckedChange={() => togglePraktikum(option.slug)}

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   PEMINJAMAN_STATUSES,
   peminjamanService,
+  praktikumService,
   type AlatListMeta,
   type Peminjaman,
   type PeminjamanStatus,
@@ -57,6 +58,9 @@ export default function PeminjamanPage() {
   const { user } = useAdminAuth();
   const location = useLocation();
   const [peminjamanList, setPeminjamanList] = useState<Peminjaman[]>([]);
+  const [praktikumLabels, setPraktikumLabels] = useState<Record<string, string>>(
+    {},
+  );
   const [meta, setMeta] = useState<AlatListMeta | null>(null);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -161,6 +165,26 @@ export default function PeminjamanPage() {
       cancelled = true;
     };
   }, [debouncedSearch, status, dateFrom, dateTo, page, sorts, refreshKey]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    praktikumService
+      .getAll()
+      .then((list) => {
+        if (cancelled) return;
+        setPraktikumLabels(
+          Object.fromEntries(list.map((item) => [item.slug, item.label])),
+        );
+      })
+      .catch(() => {
+        // Error sudah ditampilkan otomatis di modal global.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const hasActiveFilter = debouncedSearch || status || dateFrom || dateTo;
 
@@ -325,11 +349,12 @@ export default function PeminjamanPage() {
                     </td>
                     <td className="max-w-48 px-4 py-3 text-center">
                       {peminjaman.keperluan_label}
-                      {peminjaman.praktikum_slug && (
-                        <span className="block font-mono text-xs text-(--md-sys-color-on-surface-variant)">
-                          {peminjaman.praktikum_slug}
-                        </span>
-                      )}
+                      {peminjaman.praktikum_slug &&
+                        praktikumLabels[peminjaman.praktikum_slug] && (
+                          <span className="block text-xs text-(--md-sys-color-on-surface-variant)">
+                            {praktikumLabels[peminjaman.praktikum_slug]}
+                          </span>
+                        )}
                       {peminjaman.keperluan === "penyewaan_komersil" &&
                         peminjaman.tanggal_pinjam &&
                         peminjaman.tanggal_kembali && (
