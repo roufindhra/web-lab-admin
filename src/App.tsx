@@ -6,6 +6,7 @@ import { DosenRoute, PraktikumRoute } from '@/components/AccessRoute'
 import Login from '@/pages/Login'
 import Dashboard from '@/pages/Dashboard'
 import Students from '@/pages/Students'
+import DosenPage from '@/pages/Dosen'
 import AsistenPage from '@/pages/Asisten'
 import AlatLogPage from '@/pages/AlatLog'
 import PeminjamanPage from '@/pages/AlatPeminjaman'
@@ -44,6 +45,14 @@ export default function App() {
               element={
                 <DosenRoute>
                   <AsistenPage />
+                </DosenRoute>
+              }
+            />
+            <Route
+              path="dosen"
+              element={
+                <DosenRoute>
+                  <DosenPage />
                 </DosenRoute>
               }
             />
