@@ -12,7 +12,7 @@ export const SidebarItem: React.FC<SidebarItemProps> = ({ item }) => {
   const elementId = `sidebar-link-${item.label.toLowerCase().replace(/\s+/g, "-")}`;
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex-1 flex items-center rounded-(--md-sys-shape-corner-full) px-4 py-2 text-xs font-semibold transition-all duration-150 select-none ${
+    `flex min-h-11 flex-1 items-center rounded-(--md-sys-shape-corner-full) px-4 py-2 text-xs font-semibold transition-all duration-150 select-none sm:min-h-0 ${
       isActive
         ? "bg-(--md-sys-color-primary-container) text-(--md-sys-color-on-primary-container)"
         : "text-(--md-sys-color-on-surface) hover:bg-(--md-sys-color-on-surface)/10 active:bg-(--md-sys-color-on-surface)/15"
@@ -28,7 +28,7 @@ export const SidebarItem: React.FC<SidebarItemProps> = ({ item }) => {
           <button
             type="button"
             onClick={() => setIsOpen(!isOpen)}
-            className="rounded-full p-1.5 text-xs text-(--md-sys-color-on-surface-variant) hover:bg-(--md-sys-color-on-surface)/10 transition-colors"
+            className="flex h-11 w-11 items-center justify-center rounded-full p-1.5 text-xs text-(--md-sys-color-on-surface-variant) transition-colors hover:bg-(--md-sys-color-on-surface)/10 sm:h-8 sm:w-8"
             aria-label={`Toggle ${item.label}`}
           >
             {isOpen ? "▾" : "▸"}

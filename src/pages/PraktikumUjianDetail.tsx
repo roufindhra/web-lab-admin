@@ -419,7 +419,7 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
           items={[
             { label: 'Praktikum', to: '/praktikum' },
             {
-              label: praktikum?.label ?? slug ?? 'Praktikum',
+              label: praktikum?.label ?? 'Praktikum',
               to: `/praktikum/${slug}`,
             },
             { label: 'Penilaian Ujian', to: `/praktikum/${slug}/ujian` },
@@ -595,7 +595,7 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
     : null
 
   const tabClass = (active: boolean) =>
-    `-mb-px border-b-2 px-4 py-2 text-sm font-semibold transition-colors ${
+    `-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2 text-sm font-semibold transition-colors ${
       active
         ? 'border-(--md-sys-color-primary) text-(--md-sys-color-primary)'
         : 'border-transparent text-(--md-sys-color-on-surface-variant) hover:text-(--md-sys-color-on-surface)'
@@ -607,7 +607,7 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
         items={[
           { label: 'Praktikum', to: '/praktikum' },
           {
-            label: praktikum?.label ?? slug ?? 'Praktikum',
+            label: praktikum?.label ?? 'Praktikum',
             to: `/praktikum/${slug}`,
           },
           { label: 'Penilaian Ujian', to: `/praktikum/${slug}/ujian` },
@@ -615,10 +615,10 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
         ]}
       />
 
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-2">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+        <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold text-(--md-sys-color-on-surface)">
+            <h1 className="break-words text-2xl font-bold text-(--md-sys-color-on-surface)">
               {exam.nama}
             </h1>
             <Badge tone={STATUS_TONE[exam.status]}>
@@ -669,6 +669,7 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
           size="sm"
           onClick={() => setInfoOpen(true)}
           disabled={!bolehUbah}
+          className="w-full sm:w-auto"
           title={bolehUbah ? undefined : 'Anda tidak dapat mengubah ujian ini'}
         >
           Edit Info
@@ -685,6 +686,7 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
               variant="outlined"
               size="sm"
               onClick={() => void simpanExam({ status: 'aktif' })}
+              className="w-full sm:w-auto"
             >
               Buka Kembali
             </Button>
@@ -698,7 +700,7 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
         </p>
       )}
 
-      <div className="flex gap-1 border-b border-(--md-sys-color-outline-variant)">
+      <div className="flex flex-wrap gap-1 border-b border-(--md-sys-color-outline-variant)">
         <button
           type="button"
           className={tabClass(tab === 'form')}
@@ -724,13 +726,16 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
 
       {tab === 'form' ? (
         <div className="space-y-4">
-          <Card variant="outlined" className="flex flex-wrap items-end gap-2 p-3">
+          <Card
+            variant="outlined"
+            className="flex flex-col items-stretch gap-2 p-3 sm:flex-row sm:flex-wrap sm:items-end"
+          >
             <Select
               label="Terapkan template"
               value={templateId}
               onValueChange={setTemplateId}
               disabled={!bolehUbah}
-              containerClassName="w-64"
+              containerClassName="w-full sm:w-64"
               options={[
                 { value: '', label: 'Pilih template...' },
                 ...daftarTemplate.map((template) => ({
@@ -744,6 +749,7 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
               size="sm"
               onClick={terapkanTemplate}
               disabled={!bolehUbah || templateId === ''}
+              className="w-full sm:w-auto"
             >
               Terapkan
             </Button>
@@ -752,12 +758,13 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
               size="sm"
               onClick={() => setTemplateSimpanOpen(true)}
               disabled={!canEdit || exam.komponen.length === 0}
+              className="w-full sm:w-auto"
             >
               Simpan sebagai Template
             </Button>
           </Card>
 
-          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
             <UjianFormBuilder
               komponen={exam.komponen}
               bisaUbah={bolehUbah}

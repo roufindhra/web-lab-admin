@@ -234,7 +234,7 @@ export default function AlatFormModal({
           disabled={!canCrud}
         />
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Input
             label="Merk"
             value={merk}
@@ -430,7 +430,7 @@ export default function AlatFormModal({
         {error && <p className="text-xs text-red-600">{error}</p>}
 
         {/* --- ACTIONS FOOTER --- */}
-        <div className="flex justify-end gap-2 border-t border-(--md-sys-color-outline-variant) pt-3">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-(--md-sys-color-outline-variant) pt-3">
           <Button
             type="button"
             variant="outlined"

@@ -250,16 +250,16 @@ function Workspace({ slug }: { slug?: string }) {
         items={[
           { label: 'Praktikum', to: '/praktikum' },
           {
-            label: praktikum?.label ?? slug ?? 'Praktikum',
+            label: praktikum?.label ?? 'Praktikum',
             to: `/praktikum/${slug}`,
           },
           { label: 'Ekspor Kampus' },
         ]}
       />
 
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-(--md-sys-color-on-surface)">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="break-words text-2xl font-bold text-(--md-sys-color-on-surface)">
             Ekspor Nilai Kampus
           </h1>
           <p className="mt-1 text-sm text-(--md-sys-color-on-surface-variant)">
@@ -267,16 +267,28 @@ function Workspace({ slug }: { slug?: string }) {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <Link to={`/praktikum/${slug}`}>
-            <Button variant="text" size="sm">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <Link to={`/praktikum/${slug}`} className="w-full sm:w-auto">
+            <Button variant="text" size="sm" className="w-full sm:w-auto">
               Kembali
             </Button>
           </Link>
-          <Button variant="outlined" size="sm" onClick={() => void simpan()} disabled={isLoading || isSaving}>
+          <Button
+            variant="outlined"
+            size="sm"
+            onClick={() => void simpan()}
+            disabled={isLoading || isSaving}
+            className="w-full sm:w-auto"
+          >
             {isSaving ? 'Menyimpan...' : 'Simpan'}
           </Button>
-          <Button variant="filled" size="sm" onClick={() => void ekspor()} disabled={isLoading || isSaving || isExporting}>
+          <Button
+            variant="filled"
+            size="sm"
+            onClick={() => void ekspor()}
+            disabled={isLoading || isSaving || isExporting}
+            className="w-full sm:w-auto"
+          >
             {isExporting ? 'Menyiapkan...' : 'Ekspor Sekarang'}
           </Button>
         </div>
@@ -335,7 +347,7 @@ function Workspace({ slug }: { slug?: string }) {
               </p>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-6">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:grid-cols-6">
               {KATEGORI.map((kategori) => (
                 <Input
                   key={kategori}

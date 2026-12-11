@@ -22,7 +22,7 @@ interface PraktikumInfo {
 // mahasiswaId -> pertemuanId -> nama parameter -> nilai mentah (string agar enak diketik)
 type NilaiState = Record<string, Record<string, Record<string, string>>>;
 
-const STICKY_HEADER_BG = "bg-(--md-sys-color-surface-container-low)";
+const STICKY_HEADER_BG = "bg-(--md-sys-color-surface-container-high)";
 const STICKY_BODY_BG = "bg-(--md-sys-color-surface)";
 
 function isInvalidScore(raw: string): boolean {
@@ -223,25 +223,25 @@ export default function NilaiSidePanel({
       />
 
       <div className="animate-slide-in-right absolute inset-y-0 right-0 flex w-full max-w-4xl flex-col bg-(--md-sys-color-surface-container-high) shadow-2xl">
-        <div className="flex items-center justify-between border-b border-(--md-sys-color-outline-variant) px-6 py-4 bg-(--md-sys-color-surface-container-high)">
-          <div>
+        <div className="flex items-center justify-between gap-3 border-b border-(--md-sys-color-outline-variant) px-4 py-4 sm:px-6 bg-(--md-sys-color-surface-container-high)">
+          <div className="min-w-0">
             <h2 className="text-lg font-bold text-(--md-sys-color-on-surface)">
               Input Nilai
             </h2>
-            <p className="text-xs text-(--md-sys-color-on-surface-variant)">
+            <p className="truncate text-xs text-(--md-sys-color-on-surface-variant)">
               {praktikum.label} &middot; {plug}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="rounded-full p-1 text-(--md-sys-color-on-surface) hover:bg-(--md-sys-color-surface-container) transition-colors"
+            className="shrink-0 rounded-full p-2 text-lg leading-none text-(--md-sys-color-on-surface) hover:bg-(--md-sys-color-surface-container) transition-colors"
             aria-label="Tutup panel nilai"
           >
             ✕
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 space-y-4">
           {isLoading ? (
             <p className="py-12 text-center text-xs text-(--md-sys-color-on-surface-variant)">
               Memuat...
@@ -339,7 +339,7 @@ export default function NilaiSidePanel({
                                   onSort={toggleSort}
                                   align="center"
                                   className={cn(
-                                    "sticky left-0 top-0 z-30 w-28 border-b border-r border-(--md-sys-color-outline-variant) py-2",
+                                    "sticky left-0 top-0 z-40 w-20 border-b border-r border-(--md-sys-color-outline-variant) px-1.5 py-2 sm:w-28 sm:px-3",
                                     STICKY_HEADER_BG,
                                   )}
                                 />
@@ -349,7 +349,7 @@ export default function NilaiSidePanel({
                                   sorts={sorts}
                                   onSort={toggleSort}
                                   className={cn(
-                                    "sticky left-28 top-0 z-30 w-48 border-b border-r border-(--md-sys-color-outline-variant) py-2",
+                                    "sticky top-0 z-30 w-32 border-b border-r border-(--md-sys-color-outline-variant) py-2 sm:left-28 sm:w-48",
                                     STICKY_HEADER_BG,
                                   )}
                                 />
@@ -374,7 +374,7 @@ export default function NilaiSidePanel({
                                 <tr key={student.id}>
                                   <td
                                     className={cn(
-                                      "sticky left-0 z-10 w-28 border-b border-r border-(--md-sys-color-outline-variant) px-3 py-0 text-center font-mono text-xs text-(--md-sys-color-on-surface-variant)",
+                                      "sticky left-0 z-20 w-20 border-b border-r border-(--md-sys-color-outline-variant) px-1.5 py-0 text-center font-mono text-[11px] text-(--md-sys-color-on-surface-variant) shadow-[2px_0_4px_-2px_rgba(0,0,0,0.18)] sm:w-28 sm:px-3 sm:text-xs",
                                       STICKY_BODY_BG,
                                     )}
                                   >
@@ -382,11 +382,13 @@ export default function NilaiSidePanel({
                                   </td>
                                   <td
                                     className={cn(
-                                      "sticky left-28 z-10 w-48 whitespace-nowrap border-b border-r border-(--md-sys-color-outline-variant) px-3 py-0 font-medium",
+                                      "w-32 border-b border-r border-(--md-sys-color-outline-variant) px-3 py-0 font-medium sm:sticky sm:left-28 sm:z-10 sm:w-48 sm:overflow-hidden",
                                       STICKY_BODY_BG,
                                     )}
                                   >
-                                    {student.nama}
+                                    <span className="block whitespace-nowrap sm:truncate">
+                                      {student.nama}
+                                    </span>
                                   </td>
                                   {item.parameter.map((param, colIndex) => {
                                     const raw = getInput(
@@ -444,7 +446,7 @@ export default function NilaiSidePanel({
                           </table>
                         </div>
 
-                        <div className="flex items-center justify-end gap-3 border-t border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-low) px-4 py-3">
+                        <div className="flex flex-wrap items-center justify-end gap-3 border-t border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-low) px-4 py-3">
                           {savedId === item.id && (
                             <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                               Tersimpan.

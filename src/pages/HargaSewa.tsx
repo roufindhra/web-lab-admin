@@ -10,6 +10,14 @@ import { ActionIconButton } from "@/components/ui/ActionIconButton";
 import { Card } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
+import {
+  MobileActions,
+  MobileCard,
+  MobileCardList,
+  MobileEmpty,
+  MobileField,
+} from "@/components/ui/MobileCardList";
+import { MobileSortBar } from "@/components/ui/MobileSortBar";
 import { SortSummary } from "@/components/ui/SortSummary";
 import { SortableTh } from "@/components/ui/SortableTh";
 import { useTableSort } from "@/hooks/useTableSort";
@@ -133,7 +141,7 @@ export default function HargaSewaPage() {
 
   return (
     <div className="mx-auto max-w-4xl p-4 md:p-6 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-(--md-sys-color-on-surface)">
             Harga Sewa
@@ -154,80 +162,124 @@ export default function HargaSewaPage() {
         onReset={resetSort}
       />
 
-      <Card variant="outlined" className="p-0 overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-low) text-xs uppercase text-(--md-sys-color-on-surface-variant)">
-            <tr>
-              <SortableTh
-                label="Nama Alat"
-                column="nama_alat"
-                sorts={sorts}
-                onSort={toggleSort}
-                align="center"
-              />
-              <SortableTh
-                label="Tarif per Hari"
-                column="tarif_per_hari"
-                sorts={sorts}
-                onSort={toggleSort}
-                align="center"
-              />
-              <th className="px-4 py-3 text-center">Aksi</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-(--md-sys-color-outline-variant) text-(--md-sys-color-on-surface)">
-            {isLoading ? (
+      <div className="hidden md:block">
+        <Card variant="outlined" className="p-0 overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-low) text-xs uppercase text-(--md-sys-color-on-surface-variant)">
               <tr>
-                <td
-                  colSpan={3}
-                  className="px-4 py-12 text-center text-(--md-sys-color-on-surface-variant)"
-                >
-                  Memuat...
-                </td>
+                <SortableTh
+                  label="Nama Alat"
+                  column="nama_alat"
+                  sorts={sorts}
+                  onSort={toggleSort}
+                  align="center"
+                />
+                <SortableTh
+                  label="Tarif per Hari"
+                  column="tarif_per_hari"
+                  sorts={sorts}
+                  onSort={toggleSort}
+                  align="center"
+                />
+                <th className="px-4 py-3 text-center">Aksi</th>
               </tr>
-            ) : hargaList.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={3}
-                  className="px-4 py-12 text-center text-(--md-sys-color-on-surface-variant)"
-                >
-                  Belum ada daftar harga sewa.
-                </td>
-              </tr>
-            ) : (
-              hargaList.map((harga) => (
-                <tr
-                  key={harga.id}
-                  className="hover:bg-(--md-sys-color-surface-container-high) transition-colors"
-                >
-                  <td className="px-4 py-3 text-center font-medium">{harga.nama_alat}</td>
-                  <td className="px-4 py-3 text-center text-(--md-sys-color-on-surface-variant)">
-                    {formatTarif(harga.tarif_per_hari)}
-                  </td>
-                  <td className="px-4 py-3 text-center">
-                    <div className="flex justify-center gap-1">
-                      <ActionIconButton
-                        symbol="✎"
-                        label="Edit"
-                        onClick={() => openEdit(harga)}
-                      />
-                      <ActionIconButton
-                        symbol="🗑"
-                        label="Hapus"
-                        tone="danger"
-                        onClick={() => setDeleteTarget(harga)}
-                      />
-                    </div>
+            </thead>
+            <tbody className="divide-y divide-(--md-sys-color-outline-variant) text-(--md-sys-color-on-surface)">
+              {isLoading ? (
+                <tr>
+                  <td
+                    colSpan={3}
+                    className="px-4 py-12 text-center text-(--md-sys-color-on-surface-variant)"
+                  >
+                    Memuat...
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </Card>
+              ) : hargaList.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={3}
+                    className="px-4 py-12 text-center text-(--md-sys-color-on-surface-variant)"
+                  >
+                    Belum ada daftar harga sewa.
+                  </td>
+                </tr>
+              ) : (
+                hargaList.map((harga) => (
+                  <tr
+                    key={harga.id}
+                    className="hover:bg-(--md-sys-color-surface-container-high) transition-colors"
+                  >
+                    <td className="px-4 py-3 text-center font-medium">{harga.nama_alat}</td>
+                    <td className="px-4 py-3 text-center text-(--md-sys-color-on-surface-variant)">
+                      {formatTarif(harga.tarif_per_hari)}
+                    </td>
+                    <td className="px-4 py-3 text-center">
+                      <div className="flex justify-center gap-1">
+                        <ActionIconButton
+                          symbol="✎"
+                          label="Edit"
+                          onClick={() => openEdit(harga)}
+                        />
+                        <ActionIconButton
+                          symbol="🗑"
+                          label="Hapus"
+                          tone="danger"
+                          onClick={() => setDeleteTarget(harga)}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </Card>
+      </div>
+
+      <MobileSortBar
+        options={[
+          { value: "nama_alat", label: "Nama Alat" },
+          { value: "tarif_per_hari", label: "Tarif per Hari" },
+        ]}
+        sorts={sorts}
+        onSort={toggleSort}
+        onReset={resetSort}
+      />
+
+      <MobileCardList>
+        {isLoading ? (
+          <MobileEmpty>Memuat...</MobileEmpty>
+        ) : hargaList.length === 0 ? (
+          <MobileEmpty>Belum ada daftar harga sewa.</MobileEmpty>
+        ) : (
+          hargaList.map((harga) => (
+            <MobileCard key={harga.id}>
+              <MobileField label="Nama Alat">{harga.nama_alat}</MobileField>
+              <MobileField label="Tarif per Hari">
+                <span className="text-(--md-sys-color-on-surface-variant)">
+                  {formatTarif(harga.tarif_per_hari)}
+                </span>
+              </MobileField>
+              <MobileActions>
+                <ActionIconButton
+                  symbol="✎"
+                  label="Edit"
+                  onClick={() => openEdit(harga)}
+                />
+                <ActionIconButton
+                  symbol="🗑"
+                  label="Hapus"
+                  tone="danger"
+                  onClick={() => setDeleteTarget(harga)}
+                />
+              </MobileActions>
+            </MobileCard>
+          ))
+        )}
+      </MobileCardList>
 
       {meta && meta.last_page > 1 && (
-        <div className="flex items-center justify-end gap-2 text-sm text-(--md-sys-color-on-surface-variant)">
+        <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-(--md-sys-color-on-surface-variant) sm:justify-end">
           <Button
             variant="outlined"
             size="sm"
@@ -280,7 +332,7 @@ export default function HargaSewaPage() {
             }
           />
 
-          <div className="pt-2 flex justify-end gap-2">
+          <div className="pt-2 flex flex-wrap justify-end gap-2">
             <Button variant="outlined" onClick={() => setIsFormOpen(false)}>
               Batal
             </Button>
@@ -310,7 +362,7 @@ export default function HargaSewaPage() {
             ? Alat ini tidak akan lagi muncul di halaman sewa publik.
           </p>
 
-          <div className="pt-2 flex justify-end gap-2">
+          <div className="pt-2 flex flex-wrap justify-end gap-2">
             <Button variant="outlined" onClick={() => setDeleteTarget(null)}>
               Batal
             </Button>

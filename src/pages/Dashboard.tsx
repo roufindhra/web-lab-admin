@@ -120,14 +120,14 @@ export default function Dashboard() {
 
   return (
     <div className="w-full space-y-6">
-      <h1 className="text-3xl font-extrabold tracking-tight text-(--md-sys-color-on-surface)">
+      <h1 className="break-words text-2xl font-extrabold tracking-tight text-(--md-sys-color-on-surface) sm:text-3xl">
         Dashboard Admin
       </h1>
 
       {/* Profil Pengguna Card */}
       {user && (
         <Card variant="outlined">
-          <p className="text-xl font-bold text-(--md-sys-color-on-surface)">
+          <p className="break-words text-xl font-bold text-(--md-sys-color-on-surface)">
             {user.nama}
           </p>
           <p className="mt-1 text-sm font-medium text-(--md-sys-color-on-surface-variant)">
@@ -144,14 +144,14 @@ export default function Dashboard() {
       {!isLoading && stats && (
         <div
           id="dashboard-title"
-          className="grid grid-cols-1 gap-5 lg:grid-cols-3"
+          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
         >
           {/* CARD 1: Pengajuan Menunggu Persetujuan */}
           <Link to="/alat-peminjaman" className="block">
             <Card
               id="pengajuan-menunggu"
               variant="outlined"
-              className="flex h-80 flex-col transition-all hover:border-(--md-sys-color-primary) hover:shadow-md"
+              className="flex h-auto min-h-80 flex-col transition-all hover:border-(--md-sys-color-primary) hover:shadow-md sm:h-80"
             >
               <h2 className="shrink-0 text-xl font-bold text-(--md-sys-color-on-surface)">
                 Pengajuan Menunggu Persetujuan
@@ -164,7 +164,7 @@ export default function Dashboard() {
                       key={item.id}
                       className="rounded-(--md-sys-shape-corner-medium) border border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-high) p-2.5"
                     >
-                      <p className="text-base font-bold text-(--md-sys-color-on-surface)">
+                      <p className="break-words text-base font-bold text-(--md-sys-color-on-surface)">
                         {item.nama}
                       </p>
                       <p className="mt-0.5 text-xs leading-relaxed text-(--md-sys-color-on-surface-variant)">
@@ -193,7 +193,7 @@ export default function Dashboard() {
           <Card
             id="alat-sedang"
             variant="outlined"
-            className="flex h-80 flex-col"
+            className="flex h-auto min-h-80 flex-col sm:h-80"
           >
             <h2 className="shrink-0 text-xl font-bold text-(--md-sys-color-on-surface)">
               Alat Sedang Keluar
@@ -206,7 +206,7 @@ export default function Dashboard() {
                     key={item.id}
                     className="rounded-(--md-sys-shape-corner-medium) border border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-high) p-2.5"
                   >
-                    <p className="text-base font-bold text-(--md-sys-color-on-surface)">
+                    <p className="break-words text-base font-bold text-(--md-sys-color-on-surface)">
                       {item.nama}
                     </p>
                     <p className="mt-0.5 text-xs leading-relaxed text-(--md-sys-color-on-surface-variant)">
@@ -228,7 +228,7 @@ export default function Dashboard() {
           <Card
             id="jadwal-praktikum"
             variant="outlined"
-            className="flex h-80 flex-col"
+            className="flex h-auto min-h-80 flex-col sm:h-80"
           >
             <h2 className="shrink-0 text-xl font-bold text-(--md-sys-color-on-surface)">
               Jadwal Praktikum 8 Hari ke Depan

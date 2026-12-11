@@ -16,6 +16,14 @@ import { Button } from "@/components/ui/Buttons";
 import { ActionIconButton } from "@/components/ui/ActionIconButton";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import {
+  MobileActions,
+  MobileCard,
+  MobileCardList,
+  MobileEmpty,
+  MobileField,
+} from "@/components/ui/MobileCardList";
+import { MobileSortBar } from "@/components/ui/MobileSortBar";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { SortSummary } from "@/components/ui/SortSummary";
@@ -221,7 +229,7 @@ export default function AlatPage() {
         Inventarisasi Alat
       </h1>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <Button
           id="tambah-alat"
           variant="filled"
@@ -236,7 +244,7 @@ export default function AlatPage() {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Cari alat, merk, kode inventaris..."
-          containerClassName="w-64"
+          containerClassName="w-full sm:w-64"
         />
         <Select
           id="filter-alat"
@@ -246,7 +254,7 @@ export default function AlatPage() {
             setPage(1);
             setKetersediaan(val);
           }}
-          containerClassName="w-52"
+          containerClassName="w-full sm:w-52"
         />
         {hasActiveFilter && (
           <Button
@@ -269,158 +277,248 @@ export default function AlatPage() {
         onReset={resetSort}
       />
 
-      <Card variant="outlined" className="p-0 overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-low) text-xs uppercase text-(--md-sys-color-on-surface-variant)">
-            <tr>
-              <SortableTh
-                label="Inventaris"
-                column="inventaris"
-                sorts={sorts}
-                onSort={toggleSort}
-              />
-              <SortableTh
-                label="Nama Alat"
-                column="nama_alat"
-                sorts={sorts}
-                onSort={toggleSort}
-                align="center"
-              />
-              <SortableTh
-                label="Serial Number"
-                column="serial_number"
-                sorts={sorts}
-                onSort={toggleSort}
-                align="center"
-              />
-              <SortableTh
-                label="Jumlah"
-                column="jumlah"
-                sorts={sorts}
-                onSort={toggleSort}
-                align="center"
-              />
-              <th className="px-4 py-3 text-center">Kondisi</th>
-              <SortableTh
-                label="Lokasi"
-                column="lokasi_penyimpanan"
-                sorts={sorts}
-                onSort={toggleSort}
-                align="center"
-              />
-              <SortableTh
-                label="Ketersediaan"
-                column="ketersediaan"
-                sorts={sorts}
-                onSort={toggleSort}
-                align="center"
-              />
-              <th className="px-4 py-3 text-center">Aksi</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-(--md-sys-color-outline-variant) text-(--md-sys-color-on-surface)">
-            {isLoading ? (
+      <div className="hidden md:block">
+        <Card variant="outlined" className="p-0 overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-low) text-xs uppercase text-(--md-sys-color-on-surface-variant)">
               <tr>
-                <td
-                  colSpan={8}
-                  className="px-4 py-12 text-center text-(--md-sys-color-on-surface-variant)"
-                >
-                  Memuat...
-                </td>
+                <SortableTh
+                  label="Inventaris"
+                  column="inventaris"
+                  sorts={sorts}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  label="Nama Alat"
+                  column="nama_alat"
+                  sorts={sorts}
+                  onSort={toggleSort}
+                  align="center"
+                />
+                <SortableTh
+                  label="Serial Number"
+                  column="serial_number"
+                  sorts={sorts}
+                  onSort={toggleSort}
+                  align="center"
+                />
+                <SortableTh
+                  label="Jumlah"
+                  column="jumlah"
+                  sorts={sorts}
+                  onSort={toggleSort}
+                  align="center"
+                />
+                <th className="px-4 py-3 text-center">Kondisi</th>
+                <SortableTh
+                  label="Lokasi"
+                  column="lokasi_penyimpanan"
+                  sorts={sorts}
+                  onSort={toggleSort}
+                  align="center"
+                />
+                <SortableTh
+                  label="Ketersediaan"
+                  column="ketersediaan"
+                  sorts={sorts}
+                  onSort={toggleSort}
+                  align="center"
+                />
+                <th className="px-4 py-3 text-center">Aksi</th>
               </tr>
-            ) : alatList.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={8}
-                  className="px-4 py-12 text-center text-(--md-sys-color-on-surface-variant)"
-                >
-                  {hasActiveFilter
-                    ? "Tidak ada alat yang cocok dengan filter."
-                    : "Belum ada data alat."}
-                </td>
-              </tr>
-            ) : (
-              alatList.map((alat) => (
-                <tr
-                  key={alat.id}
-                  className="hover:bg-(--md-sys-color-surface-container-high) transition-colors"
-                >
-                  <td className="px-4 py-3 font-mono">{alat.inventaris}</td>
-                  <td className="px-4 py-3 text-center">
-                    <span className="font-medium">{alat.nama_alat}</span>
-                    <span className="block text-xs text-(--md-sys-color-on-surface-variant)">
-                      {alat.merk} {alat.tipe}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-center font-mono text-(--md-sys-color-on-surface-variant)">
-                    {alat.serial_number}
-                  </td>
-                  <td className="px-4 py-3 text-center">{alat.jumlah}</td>
-                  <td className="px-4 py-3 text-center">
-                    <span className="text-(--md-sys-color-on-surface-variant)">
-                      {kondisiRingkas(alat) || "-"}
-                    </span>
-                    <Button
-                      id="detail-inventarisasi"
-                      variant="text"
-                      size="sm"
-                      onClick={() => setDetailTarget(alat)}
-                      className="ml-1 hover:underline px-2 py-0.5 inline-flex"
-                    >
-                      Detail
-                    </Button>
-                  </td>
-                  <td className="px-4 py-3 text-center text-(--md-sys-color-on-surface-variant)">
-                    {alat.lokasi_penyimpanan}
-                  </td>
-                  <td className="px-4 py-3 text-center">
-                    <Badge
-                      tone={KETERSEDIAAN_TONES[alat.ketersediaan] ?? "neutral"}
-                    >
-                      {KETERSEDIAAN_LABELS[alat.ketersediaan] ??
-                        alat.ketersediaan}
-                    </Badge>
-                  </td>
-                  <td className="px-4 py-3 text-center">
-                    <div id="edit-inventarisasi" className="flex justify-center gap-1">
-                      <ActionIconButton
-                        symbol="✎"
-                        label="Edit"
-                        onClick={() => setFormTarget(alat)}
-                        disabled={!canEditSomething}
-                        title={
-                          canEditSomething
-                            ? undefined
-                            : "Klaim token izin untuk mengedit"
-                        }
-                      />
-                      <ActionIconButton
-                        symbol="🗑"
-                        label="Hapus"
-                        tone="danger"
-                        onClick={() => setDeleteTarget(alat)}
-                        disabled={!canCrud}
-                        title={
-                          canCrud
-                            ? undefined
-                            : "Klaim token izin untuk mengedit"
-                        }
-                      />
-                    </div>
+            </thead>
+            <tbody className="divide-y divide-(--md-sys-color-outline-variant) text-(--md-sys-color-on-surface)">
+              {isLoading ? (
+                <tr>
+                  <td
+                    colSpan={8}
+                    className="px-4 py-12 text-center text-(--md-sys-color-on-surface-variant)"
+                  >
+                    Memuat...
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </Card>
+              ) : alatList.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={8}
+                    className="px-4 py-12 text-center text-(--md-sys-color-on-surface-variant)"
+                  >
+                    {hasActiveFilter
+                      ? "Tidak ada alat yang cocok dengan filter."
+                      : "Belum ada data alat."}
+                  </td>
+                </tr>
+              ) : (
+                alatList.map((alat) => (
+                  <tr
+                    key={alat.id}
+                    className="hover:bg-(--md-sys-color-surface-container-high) transition-colors"
+                  >
+                    <td className="px-4 py-3 font-mono">{alat.inventaris}</td>
+                    <td className="px-4 py-3 text-center">
+                      <span className="font-medium">{alat.nama_alat}</span>
+                      <span className="block text-xs text-(--md-sys-color-on-surface-variant)">
+                        {alat.merk} {alat.tipe}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-center font-mono text-(--md-sys-color-on-surface-variant)">
+                      {alat.serial_number}
+                    </td>
+                    <td className="px-4 py-3 text-center">{alat.jumlah}</td>
+                    <td className="px-4 py-3 text-center">
+                      <span className="text-(--md-sys-color-on-surface-variant)">
+                        {kondisiRingkas(alat) || "-"}
+                      </span>
+                      <Button
+                        id="detail-inventarisasi"
+                        variant="text"
+                        size="sm"
+                        onClick={() => setDetailTarget(alat)}
+                        className="ml-1 hover:underline px-2 py-0.5 inline-flex"
+                      >
+                        Detail
+                      </Button>
+                    </td>
+                    <td className="px-4 py-3 text-center text-(--md-sys-color-on-surface-variant)">
+                      {alat.lokasi_penyimpanan}
+                    </td>
+                    <td className="px-4 py-3 text-center">
+                      <Badge
+                        tone={KETERSEDIAAN_TONES[alat.ketersediaan] ?? "neutral"}
+                      >
+                        {KETERSEDIAAN_LABELS[alat.ketersediaan] ??
+                          alat.ketersediaan}
+                      </Badge>
+                    </td>
+                    <td className="px-4 py-3 text-center">
+                      <div id="edit-inventarisasi" className="flex justify-center gap-1">
+                        <ActionIconButton
+                          symbol="✎"
+                          label="Edit"
+                          onClick={() => setFormTarget(alat)}
+                          disabled={!canEditSomething}
+                          title={
+                            canEditSomething
+                              ? undefined
+                              : "Klaim token izin untuk mengedit"
+                          }
+                        />
+                        <ActionIconButton
+                          symbol="🗑"
+                          label="Hapus"
+                          tone="danger"
+                          onClick={() => setDeleteTarget(alat)}
+                          disabled={!canCrud}
+                          title={
+                            canCrud
+                              ? undefined
+                              : "Klaim token izin untuk mengedit"
+                          }
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </Card>
+      </div>
+
+      <MobileSortBar
+        options={[
+          { value: "inventaris", label: "Inventaris" },
+          { value: "nama_alat", label: "Nama Alat" },
+          { value: "serial_number", label: "Serial Number" },
+          { value: "jumlah", label: "Jumlah" },
+          { value: "lokasi_penyimpanan", label: "Lokasi" },
+          { value: "ketersediaan", label: "Ketersediaan" },
+        ]}
+        sorts={sorts}
+        onSort={toggleSort}
+        onReset={resetSort}
+      />
+
+      <MobileCardList>
+        {isLoading ? (
+          <MobileEmpty>Memuat...</MobileEmpty>
+        ) : alatList.length === 0 ? (
+          <MobileEmpty>
+            {hasActiveFilter
+              ? "Tidak ada alat yang cocok dengan filter."
+              : "Belum ada data alat."}
+          </MobileEmpty>
+        ) : (
+          alatList.map((alat) => (
+            <MobileCard key={alat.id}>
+              <MobileField label="Inventaris">
+                <span className="font-mono">{alat.inventaris}</span>
+              </MobileField>
+              <MobileField label="Nama Alat">
+                <span className="block">{alat.nama_alat}</span>
+                <span className="block text-xs font-normal text-(--md-sys-color-on-surface-variant)">
+                  {alat.merk} {alat.tipe}
+                </span>
+              </MobileField>
+              <MobileField label="Serial Number">
+                <span className="font-mono">{alat.serial_number}</span>
+              </MobileField>
+              <MobileField label="Jumlah">{alat.jumlah}</MobileField>
+              <MobileField label="Kondisi">
+                <span className="text-(--md-sys-color-on-surface-variant)">
+                  {kondisiRingkas(alat) || "-"}
+                </span>
+                <Button
+                  variant="text"
+                  size="sm"
+                  onClick={() => setDetailTarget(alat)}
+                  className="ml-1 hover:underline px-2 py-0.5 inline-flex"
+                >
+                  Detail
+                </Button>
+              </MobileField>
+              <MobileField label="Lokasi">
+                {alat.lokasi_penyimpanan}
+              </MobileField>
+              <MobileField label="Ketersediaan">
+                <Badge tone={KETERSEDIAAN_TONES[alat.ketersediaan] ?? "neutral"}>
+                  {KETERSEDIAAN_LABELS[alat.ketersediaan] ?? alat.ketersediaan}
+                </Badge>
+              </MobileField>
+              <MobileActions>
+                <ActionIconButton
+                  symbol="✎"
+                  label="Edit"
+                  onClick={() => setFormTarget(alat)}
+                  disabled={!canEditSomething}
+                  title={
+                    canEditSomething
+                      ? undefined
+                      : "Klaim token izin untuk mengedit"
+                  }
+                />
+                <ActionIconButton
+                  symbol="🗑"
+                  label="Hapus"
+                  tone="danger"
+                  onClick={() => setDeleteTarget(alat)}
+                  disabled={!canCrud}
+                  title={
+                    canCrud ? undefined : "Klaim token izin untuk mengedit"
+                  }
+                />
+              </MobileActions>
+            </MobileCard>
+          ))
+        )}
+      </MobileCardList>
 
       {meta && (
-        <div className="flex items-center justify-between text-sm text-(--md-sys-color-on-surface-variant)">
+        <div className="flex flex-col gap-2 text-sm text-(--md-sys-color-on-surface-variant) sm:flex-row sm:items-center sm:justify-between">
           <span>
             Menampilkan {alatList.length} dari {meta.total} alat
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
             <Button
               variant="outlined"
               size="sm"

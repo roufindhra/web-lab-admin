@@ -491,7 +491,7 @@ export function KomponenEditorDialog({
 
         {error && <p className="text-xs text-red-500">{error}</p>}
 
-        <div className="flex justify-end gap-2 pt-2">
+        <div className="flex flex-wrap justify-end gap-2 pt-2">
           <Button variant="text" onClick={onClose}>
             Batal
           </Button>

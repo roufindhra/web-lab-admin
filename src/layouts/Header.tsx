@@ -11,10 +11,10 @@ function Header({ isSidebarOpen, onMenuClick }: HeaderProps) {
   const { user, logout } = useAdminAuth();
 
   return (
-    <header className="flex h-16 w-full items-center justify-between border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-6 transition-all duration-300">
+    <header className="flex h-16 w-full items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] px-4 transition-all duration-300 sm:px-6">
       <div
-        className={`flex items-center gap-3 transition-all duration-300 ${
-          isSidebarOpen ? "ml-64" : "ml-0"
+        className={`flex min-w-0 items-center gap-3 transition-all duration-300 ${
+          isSidebarOpen ? "lg:ml-64" : "lg:ml-0"
         }`}
       >
         {!isSidebarOpen && (
@@ -23,19 +23,22 @@ function Header({ isSidebarOpen, onMenuClick }: HeaderProps) {
             variant="filled"
             size="sm"
             onClick={onMenuClick}
-            className="h-9 w-9 p-0 flex items-center justify-center rounded-lg text-base"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg p-0 text-base"
             title="Buka Sidebar"
+            aria-label="Buka sidebar"
+            aria-expanded={isSidebarOpen}
+            aria-controls="app-sidebar"
           >
             ☰
           </Button>
         )}
 
-        <span className="text-base font-semibold text-[var(--md-sys-color-on-surface)] leading-none">
+        <span className="truncate text-base font-semibold leading-none text-[var(--md-sys-color-on-surface)]">
           {user?.nama ?? "Pengguna Admin"}
         </span>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
         <ThemeToggle />
 
         <Button

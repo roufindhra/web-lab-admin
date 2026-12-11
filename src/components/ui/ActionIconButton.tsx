@@ -33,7 +33,7 @@ export const ActionIconButton = React.forwardRef<
       title={title ?? label}
       aria-label={label}
       className={cn(
-        "inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-base leading-none transition-colors active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100",
+        "inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-base leading-none transition-colors active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100 sm:h-8 sm:w-8",
         tone === "danger"
           ? "text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30"
           : tone === "success"

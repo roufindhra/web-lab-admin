@@ -129,13 +129,13 @@ export default function Login() {
         </aside>
 
         {/* Form panel */}
-        <main className="flex flex-col items-center justify-center px-6 py-12">
-          <div className="w-full max-w-sm space-y-8">
-            <div className="flex items-center justify-center gap-2 lg:hidden">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-(--login-accent-solid) text-xs font-bold text-white">
+        <main className="flex flex-col items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
+          <div className="w-full max-w-sm min-w-0 space-y-8">
+            <div className="flex flex-wrap items-center justify-center gap-2 lg:hidden">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-(--login-accent-solid) text-xs font-bold text-white">
                 LSGG
               </div>
-              <span className="text-xs font-semibold uppercase tracking-[0.22em] text-(--md-sys-color-on-surface-variant)">
+              <span className="min-w-0 text-center text-xs font-semibold uppercase tracking-[0.22em] text-(--md-sys-color-on-surface-variant)">
                 Laboratorium Survei Geodesi dan Geometri
               </span>
             </div>
@@ -148,7 +148,7 @@ export default function Login() {
             </div>
 
             <div className="space-y-1 text-center">
-              <h1 className="text-2xl font-bold tracking-tight">
+              <h1 className="break-words text-2xl font-bold tracking-tight">
                 Login ke Panel Administrator Laboratorium SGG
               </h1>
               <p className="text-sm text-(--md-sys-color-on-surface-variant)">

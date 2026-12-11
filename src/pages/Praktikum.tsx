@@ -17,6 +17,14 @@ import { Card } from "@/components/ui/Card";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
+import {
+  MobileActions,
+  MobileCard,
+  MobileCardList,
+  MobileEmpty,
+  MobileField,
+} from "@/components/ui/MobileCardList";
+import { MobileSortBar } from "@/components/ui/MobileSortBar";
 import { Select } from "@/components/ui/Select";
 import { useLocation } from "react-router-dom";
 import { driver } from "driver.js";
@@ -150,11 +158,13 @@ export default function PraktikumPage() {
           },
         },
         {
-          element: "#edit-praktikum",
+          element: window.matchMedia("(max-width: 767px)").matches
+          ? "#edit-praktikum-mobile"
+          : "#edit-praktikum",
           popover: {
             title: "Edit Praktikum",
             description:
-              "Edit nama praktikum, semester pelaksanaan, slug, status, dan plug serta praktikan praktikum.",
+              "Edit nama praktikum, semester pelaksanaan, status, dan plug serta praktikan praktikum.",
             side: "right",
             align: "start",
           },
@@ -331,12 +341,17 @@ export default function PraktikumPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold text-(--md-sys-color-on-surface)">
           Daftar Praktikum
         </h1>
         {isDosen && (
-          <Button id="tambah-praktikum" variant="filled" onClick={openCreate}>
+          <Button
+            id="tambah-praktikum"
+            variant="filled"
+            onClick={openCreate}
+            className="w-full sm:w-auto"
+          >
             + Tambah Praktikum
           </Button>
         )}
@@ -348,7 +363,8 @@ export default function PraktikumPage() {
         onReset={resetSort}
       />
 
-      <Card variant="outlined" className="p-0 overflow-x-auto">
+      <div className="hidden md:block">
+        <Card variant="outlined" className="p-0 overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-low) text-xs uppercase text-(--md-sys-color-on-surface-variant)">
             <tr>
@@ -362,13 +378,6 @@ export default function PraktikumPage() {
               <SortableTh
                 label="Semester"
                 column="semester"
-                sorts={sorts}
-                onSort={toggleSort}
-                align="center"
-              />
-              <SortableTh
-                label="Slug"
-                column="praktikum_slug"
                 sorts={sorts}
                 onSort={toggleSort}
                 align="center"
@@ -388,7 +397,7 @@ export default function PraktikumPage() {
             {isLoading ? (
               <tr>
                 <td
-                  colSpan={6}
+                  colSpan={5}
                   className="px-4 py-12 text-center text-(--md-sys-color-on-surface-variant)"
                 >
                   Memuat...
@@ -397,7 +406,7 @@ export default function PraktikumPage() {
             ) : items.length === 0 ? (
               <tr>
                 <td
-                  colSpan={6}
+                  colSpan={5}
                   className="px-4 py-12 text-center text-(--md-sys-color-on-surface-variant)"
                 >
                   Belum ada data praktikum.
@@ -411,9 +420,6 @@ export default function PraktikumPage() {
                 >
                   <td className="px-4 py-3 text-center font-medium">{item.label}</td>
                   <td className="px-4 py-3 text-center">{item.semester}</td>
-                  <td className="px-4 py-3 text-center font-mono text-(--md-sys-color-on-surface-variant)">
-                    {item.slug}
-                  </td>
                   <td className="px-4 py-3 text-center">
                     {item.plugs.length === 0 ? (
                       <span className="text-(--md-sys-color-on-surface-variant) opacity-50">
@@ -466,7 +472,75 @@ export default function PraktikumPage() {
             )}
           </tbody>
         </table>
-      </Card>
+        </Card>
+      </div>
+
+      <MobileSortBar
+        options={[
+          { value: "praktikum_label", label: "Praktikum" },
+          { value: "semester", label: "Semester" },
+          { value: "is_active", label: "Status" },
+        ]}
+        sorts={sorts}
+        onSort={toggleSort}
+        onReset={resetSort}
+      />
+
+      <MobileCardList>
+        {isLoading ? (
+          <MobileEmpty>Memuat...</MobileEmpty>
+        ) : items.length === 0 ? (
+          <MobileEmpty>Belum ada data praktikum.</MobileEmpty>
+        ) : (
+          items.map((item, index) => (
+            <MobileCard key={item.id}>
+              <MobileField label="Praktikum">{item.label}</MobileField>
+              <MobileField label="Semester">{item.semester}</MobileField>
+              <MobileField label="Jadwal">
+                {item.plugs.length === 0 ? (
+                  <span className="text-(--md-sys-color-on-surface-variant) opacity-50">
+                    -
+                  </span>
+                ) : (
+                  <div className="space-y-0.5">
+                    {item.plugs.map((jadwal) => (
+                      <div
+                        key={jadwal.id}
+                        className="text-(--md-sys-color-on-surface-variant)"
+                      >
+                        {jadwal.plug} · {jadwal.hari} {jadwal.jam_mulai}–
+                        {jadwal.jam_selesai}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </MobileField>
+              <MobileField label="Status">
+                <Badge tone={item.is_active ? "success" : "neutral"}>
+                  {item.is_active ? "Aktif" : "Nonaktif"}
+                </Badge>
+              </MobileField>
+              {isDosen && (
+                <MobileActions>
+                  <ActionIconButton
+                    id={index === 0 ? "edit-praktikum-mobile" : undefined}
+                    symbol="✎"
+                    label="Edit"
+                    onClick={() => openEdit(item)}
+                  />
+                  <ActionIconButton
+                    symbol="🗑"
+                    label={deletingId === item.id ? "Menghapus..." : "Hapus"}
+                    tone="danger"
+                    onClick={() => handleDelete(item)}
+                    disabled={deletingId === item.id}
+                  />
+                </MobileActions>
+              )}
+            </MobileCard>
+          ))
+        )}
+      </MobileCardList>
 
       {/* Modal Form Create/Edit Praktikum */}
       <Dialog
@@ -494,25 +568,6 @@ export default function PraktikumPage() {
             }
             placeholder="mis. Ganjil 2025/2026"
           />
-
-          <div>
-            <Input
-              label="Slug"
-              value={form.praktikum_slug}
-              onChange={(event) => {
-                setSlugEdited(true);
-                setForm((current) => ({
-                  ...current,
-                  praktikum_slug: event.target.value,
-                }));
-              }}
-              placeholder="praktikum-sistem-geospasial"
-              className="font-mono"
-            />
-            <p className="mt-1 text-[11px] text-(--md-sys-color-on-surface-variant)">
-              Dipakai untuk URL. Huruf kecil, angka, dan tanda hubung.
-            </p>
-          </div>
 
           <Checkbox
             label="Aktif"

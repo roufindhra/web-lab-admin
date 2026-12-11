@@ -26,6 +26,13 @@ import { Button } from "@/components/ui/Buttons";
 import { ActionIconButton } from "@/components/ui/ActionIconButton";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
+import {
+  MobileActions,
+  MobileCard,
+  MobileCardList,
+  MobileEmpty,
+  MobileField,
+} from "@/components/ui/MobileCardList";
 
 const SEARCH_DEBOUNCE_MS = 400;
 
@@ -178,13 +185,13 @@ export default function KurikulumDetail() {
             Susunan materi yang akan diajarkan.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
           <Input
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Cari nama atau isi materi..."
-            containerClassName="w-64"
+            containerClassName="w-full sm:w-64"
           />
           <Button
             variant="filled"
@@ -202,55 +209,91 @@ export default function KurikulumDetail() {
         <h2 className="text-xs font-bold uppercase tracking-wider text-(--md-sys-color-on-surface-variant)">
           Materi Aktif ({materiAktif.length})
         </h2>
-        <Card variant="outlined" className="p-0 overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-low) text-xs uppercase text-(--md-sys-color-on-surface-variant)">
-              <tr>
-                <th className="px-4 py-3">No.</th>
-                <th className="px-4 py-3">Materi</th>
-                <th className="px-4 py-3 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-(--md-sys-color-outline-variant) text-(--md-sys-color-on-surface)">
-              <DndContext
-                sensors={sensors}
-                collisionDetection={closestCenter}
-                onDragEnd={(event) => void handleDragEnd(event)}
-              >
-                <SortableContext
-                  items={materiAktif.map((m) => m.id)}
-                  strategy={verticalListSortingStrategy}
-                >
-                  {materiAktif.map((materi) => (
-                    <SortableMateriRow
-                      key={materi.id}
-                      materi={materi}
-                      query={searching ? debouncedSearch : ""}
-                      sortable={!searching}
-                      onEdit={() => {
-                        setEditingMateri(materi);
-                        setModalOpen(true);
-                      }}
-                      onArsipkan={() => void handleArsipkan(materi)}
-                    />
-                  ))}
-                </SortableContext>
-              </DndContext>
-              {materiAktif.length === 0 && (
+        <div className="hidden md:block">
+          <Card variant="outlined" className="p-0 overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-low) text-xs uppercase text-(--md-sys-color-on-surface-variant)">
                 <tr>
-                  <td
-                    colSpan={3}
-                    className="px-4 py-6 text-center text-(--md-sys-color-on-surface-variant)"
-                  >
-                    {debouncedSearch
-                      ? "Tidak ada materi yang cocok dengan pencarian."
-                      : 'Belum ada materi. Klik "Tambah Materi" untuk menyusun kurikulum.'}
-                  </td>
+                  <th className="px-4 py-3">No.</th>
+                  <th className="px-4 py-3">Materi</th>
+                  <th className="px-4 py-3 text-right">Aksi</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </Card>
+              </thead>
+              <tbody className="divide-y divide-(--md-sys-color-outline-variant) text-(--md-sys-color-on-surface)">
+                <DndContext
+                  sensors={sensors}
+                  collisionDetection={closestCenter}
+                  onDragEnd={(event) => void handleDragEnd(event)}
+                >
+                  <SortableContext
+                    items={materiAktif.map((m) => m.id)}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    {materiAktif.map((materi) => (
+                      <SortableMateriRow
+                        key={materi.id}
+                        materi={materi}
+                        query={searching ? debouncedSearch : ""}
+                        sortable={!searching}
+                        onEdit={() => {
+                          setEditingMateri(materi);
+                          setModalOpen(true);
+                        }}
+                        onArsipkan={() => void handleArsipkan(materi)}
+                      />
+                    ))}
+                  </SortableContext>
+                </DndContext>
+                {materiAktif.length === 0 && (
+                  <tr>
+                    <td
+                      colSpan={3}
+                      className="px-4 py-6 text-center text-(--md-sys-color-on-surface-variant)"
+                    >
+                      {debouncedSearch
+                        ? "Tidak ada materi yang cocok dengan pencarian."
+                        : 'Belum ada materi. Klik "Tambah Materi" untuk menyusun kurikulum.'}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </Card>
+        </div>
+
+        <MobileCardList>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={(event) => void handleDragEnd(event)}
+          >
+            <SortableContext
+              items={materiAktif.map((m) => m.id)}
+              strategy={verticalListSortingStrategy}
+            >
+              {materiAktif.map((materi) => (
+                <SortableMateriCard
+                  key={materi.id}
+                  materi={materi}
+                  query={searching ? debouncedSearch : ""}
+                  sortable={!searching}
+                  onEdit={() => {
+                    setEditingMateri(materi);
+                    setModalOpen(true);
+                  }}
+                  onArsipkan={() => void handleArsipkan(materi)}
+                />
+              ))}
+            </SortableContext>
+          </DndContext>
+          {materiAktif.length === 0 && (
+            <MobileEmpty>
+              {debouncedSearch
+                ? "Tidak ada materi yang cocok dengan pencarian."
+                : 'Belum ada materi. Klik "Tambah Materi" untuk menyusun kurikulum.'}
+            </MobileEmpty>
+          )}
+        </MobileCardList>
       </div>
 
       {materiArsip.length > 0 && (
@@ -258,35 +301,64 @@ export default function KurikulumDetail() {
           <h2 className="text-xs font-bold uppercase tracking-wider text-(--md-sys-color-on-surface-variant)">
             Arsip ({materiArsip.length})
           </h2>
-          <Card variant="outlined" className="p-0 overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <tbody className="divide-y divide-(--md-sys-color-outline-variant) text-(--md-sys-color-on-surface)">
-                {materiArsip.map((materi) => (
-                  <tr
-                    key={materi.id}
-                    className="bg-(--md-sys-color-surface-container-low)/50 hover:bg-(--md-sys-color-surface-container-high) transition-colors"
+          <div className="hidden md:block">
+            <Card variant="outlined" className="p-0 overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <tbody className="divide-y divide-(--md-sys-color-outline-variant) text-(--md-sys-color-on-surface)">
+                  {materiArsip.map((materi) => (
+                    <tr
+                      key={materi.id}
+                      className="bg-(--md-sys-color-surface-container-low)/50 hover:bg-(--md-sys-color-surface-container-high) transition-colors"
+                    >
+                      <td className="px-4 py-3 text-(--md-sys-color-on-surface-variant) opacity-60">
+                        {materi.materi_id}
+                      </td>
+                      <td className="px-4 py-3 text-(--md-sys-color-on-surface-variant) line-through">
+                        {materi.materi_nama}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <Button
+                          variant="text"
+                          size="sm"
+                          onClick={() => void handlePulihkan(materi)}
+                          className="hover:underline px-2 py-1"
+                        >
+                          Pulihkan
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Card>
+          </div>
+
+          <MobileCardList>
+            {materiArsip.map((materi) => (
+              <MobileCard key={materi.id}>
+                <MobileField label="No.">
+                  <span className="text-(--md-sys-color-on-surface-variant) opacity-60">
+                    {materi.materi_id}
+                  </span>
+                </MobileField>
+                <MobileField label="Materi">
+                  <span className="text-(--md-sys-color-on-surface-variant) line-through">
+                    {materi.materi_nama}
+                  </span>
+                </MobileField>
+                <MobileActions>
+                  <Button
+                    variant="text"
+                    size="sm"
+                    onClick={() => void handlePulihkan(materi)}
+                    className="hover:underline px-2 py-1"
                   >
-                    <td className="px-4 py-3 text-(--md-sys-color-on-surface-variant) opacity-60">
-                      {materi.materi_id}
-                    </td>
-                    <td className="px-4 py-3 text-(--md-sys-color-on-surface-variant) line-through">
-                      {materi.materi_nama}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <Button
-                        variant="text"
-                        size="sm"
-                        onClick={() => void handlePulihkan(materi)}
-                        className="hover:underline px-2 py-1"
-                      >
-                        Pulihkan
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Card>
+                    Pulihkan
+                  </Button>
+                </MobileActions>
+              </MobileCard>
+            ))}
+          </MobileCardList>
         </div>
       )}
 
@@ -379,5 +451,74 @@ function SortableMateriRow({
         </div>
       </td>
     </tr>
+  );
+}
+
+function SortableMateriCard({
+  materi,
+  query,
+  sortable,
+  onEdit,
+  onArsipkan,
+}: SortableMateriRowProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: materi.id, disabled: !sortable });
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={isDragging ? "relative z-10" : undefined}
+    >
+      <MobileCard className={isDragging ? "shadow-lg" : undefined}>
+        <MobileField label="No.">
+          <span
+            {...(sortable ? attributes : {})}
+            {...(sortable ? listeners : {})}
+            className={
+              sortable
+                ? "inline-flex cursor-grab touch-none items-center gap-1.5 select-none active:cursor-grabbing"
+                : "inline-block"
+            }
+            title={sortable ? "Tarik untuk mengubah urutan" : undefined}
+          >
+            {sortable && (
+              <span
+                aria-hidden
+                className="text-xs leading-none text-(--md-sys-color-outline)"
+              >
+                ⠿
+              </span>
+            )}
+            {materi.materi_id}
+          </span>
+        </MobileField>
+        <MobileField label="Materi">
+          <span className="font-medium">
+            <Highlight text={materi.materi_nama} query={query} />
+            {query && materi.snippet && (
+              <span className="mt-1 block text-xs font-normal text-(--md-sys-color-on-surface-variant)">
+                <Highlight text={materi.snippet} query={query} />
+              </span>
+            )}
+          </span>
+        </MobileField>
+        <MobileActions>
+          <ActionIconButton symbol="✎" label="Edit" onClick={onEdit} />
+          <ActionIconButton
+            symbol="🗄"
+            label="Arsipkan"
+            tone="danger"
+            onClick={onArsipkan}
+          />
+        </MobileActions>
+      </MobileCard>
+    </div>
   );
 }

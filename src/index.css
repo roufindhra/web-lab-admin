@@ -92,6 +92,25 @@ html, body {
   }
 }
 
+@keyframes slide-in-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet-in {
+  animation: slide-in-up 0.25s ease-out;
+}
+
+@media (min-width: 640px) {
+  .animate-sheet-in {
+    animation: slide-in-right 0.3s ease-out;
+  }
+}
+
 .animate-slide-in-right {
   animation: slide-in-right 0.3s ease-out;
 }
@@ -119,4 +138,100 @@ html, body {
 .sheet-cell::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+
+/* Chrome-style tabs: menyatu dengan halaman, hanya garis bawah + outline tab aktif. */
+.chrome-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.125rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--md-sys-color-primary);
+}
+
+@media (min-width: 640px) {
+  .chrome-tabs {
+    padding: 0 1.5rem;
+  }
+}
+
+.chrome-tab {
+  position: relative;
+  z-index: 0;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  margin-bottom: -1px;
+  padding: 0.625rem 1rem;
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  opacity: 0.55;
+  transition: opacity 0.15s ease;
+}
+
+/* Outline atas + sisi tab; bagian bawahnya disambung oleh kurva kaki tab. */
+.chrome-tab-outline {
+  position: absolute;
+  inset: 0 0 12px 0;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 12px 12px 0 0;
+  pointer-events: none;
+}
+
+.chrome-tab:not([aria-current="page"]):hover {
+  opacity: 0.85;
+}
+
+.chrome-tab:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: -2px;
+}
+
+/* Tab aktif: outline menyorot, kaki kiri/kanan melengkung ke dalam. */
+.chrome-tab[aria-current="page"] {
+  z-index: 1;
+  background-color: var(--md-sys-color-surface);
+  /* Tutup baseline di area kaki lengkung agar garis luar berhenti tepat di ujung kurva. */
+  box-shadow:
+    -12px 0 0 var(--md-sys-color-surface),
+    12px 0 0 var(--md-sys-color-surface);
+  opacity: 1;
+}
+
+.chrome-tab[aria-current="page"] .chrome-tab-outline {
+  border-color: var(--md-sys-color-primary);
+}
+
+.chrome-tab[aria-current="page"]::before,
+.chrome-tab[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  background-color: var(--md-sys-color-surface);
+  pointer-events: none;
+}
+
+.chrome-tab[aria-current="page"]::before {
+  left: -12px;
+  border-right: 1px solid var(--md-sys-color-primary);
+  border-bottom: 1px solid var(--md-sys-color-primary);
+  border-bottom-right-radius: 12px;
+}
+
+.chrome-tab[aria-current="page"]::after {
+  right: -12px;
+  border-left: 1px solid var(--md-sys-color-primary);
+  border-bottom: 1px solid var(--md-sys-color-primary);
+  border-bottom-left-radius: 12px;
+}
+
+/* Panel konten menyatu dengan tab aktif (tanpa border pemisah). */
+.chrome-tab-panel {
+  padding-top: 1.25rem;
 }

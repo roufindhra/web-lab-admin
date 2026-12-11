@@ -152,7 +152,7 @@ export default function DashboardAlat() {
       </div>
 
       <Card variant="filled">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs font-bold text-(--md-sys-color-on-surface)">
               Otorisasi Akses Edit
@@ -168,6 +168,7 @@ export default function DashboardAlat() {
               id="generate-token"
               variant="filled"
               onClick={() => setIsTokenModalOpen(true)}
+              className="w-full sm:w-auto"
             >
               + Generate Token Admin
             </Button>
@@ -179,14 +180,14 @@ export default function DashboardAlat() {
 
       <Card
         variant="outlined"
-        className="flex items-center justify-between gap-3"
+        className="flex flex-wrap items-center justify-between gap-3"
       >
         {isDosen ? (
-          <p className="text-xs text-(--md-sys-color-on-surface-variant)">
+          <p className="min-w-0 break-words text-xs text-(--md-sys-color-on-surface-variant)">
             Kamu memiliki akses penuh sebagai dosen.
           </p>
         ) : hasActivePermission ? (
-          <p className="text-xs text-(--md-sys-color-on-surface-variant)">
+          <p className="min-w-0 break-words text-xs text-(--md-sys-color-on-surface-variant)">
             Izin edit:{" "}
             {alatPermissions
               .map((permission) => ALAT_PERMISSION_LABELS[permission])
@@ -194,7 +195,7 @@ export default function DashboardAlat() {
             — berlaku hingga {formatWaktu(alatTokenExpiresAt)}
           </p>
         ) : (
-          <p className="text-xs text-(--md-sys-color-on-surface-variant)">
+          <p className="min-w-0 break-words text-xs text-(--md-sys-color-on-surface-variant)">
             Belum ada izin edit aktif.
           </p>
         )}
@@ -208,7 +209,7 @@ export default function DashboardAlat() {
 
       {isDosen && (
         <Card id="daftar-token" variant="outlined" className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-bold text-(--md-sys-color-on-surface)">
               Daftar Token Diterbitkan
             </p>
@@ -230,10 +231,10 @@ export default function DashboardAlat() {
               {tokens.map((token) => (
                 <li
                   key={token.id}
-                  className="flex items-center justify-between gap-2 rounded-(--md-sys-shape-corner-medium) border border-(--md-sys-color-outline-variant) p-2"
+                  className="flex items-start justify-between gap-2 rounded-(--md-sys-shape-corner-medium) border border-(--md-sys-color-outline-variant) p-2"
                 >
-                  <div className="min-w-0 text-[11px]">
-                    <p className="font-mono font-bold text-(--md-sys-color-on-surface) select-all">
+                  <div className="min-w-0 flex-1 text-[11px]">
+                    <p className="break-all font-mono font-bold text-(--md-sys-color-on-surface) select-all">
                       {token.token}
                     </p>
                     <p className="truncate font-semibold text-(--md-sys-color-on-surface)">
@@ -304,18 +305,18 @@ function ClaimTokenForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-      <div className="flex gap-2">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-2 sm:w-auto">
+      <div className="flex flex-col gap-2 sm:flex-row">
         <Input
           placeholder="Kode Token..."
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          className="w-40 text-xs"
+          className="w-full text-xs sm:w-40"
         />
         <Button
           type="submit"
           variant="filled"
-          className="text-xs"
+          className="w-full text-xs sm:w-auto"
           disabled={isClaiming}
         >
           {isClaiming ? "Memeriksa..." : "Klaim"}
