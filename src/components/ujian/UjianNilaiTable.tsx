@@ -765,8 +765,8 @@ function NilaiCell({
       >
         <option value="">-</option>
         {komponen.opsi.map((opsi) => (
-          <option key={opsi} value={opsi}>
-            {opsi}
+          <option key={opsi.label} value={opsi.label}>
+            {opsi.label}
           </option>
         ))}
       </select>
