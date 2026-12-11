@@ -24,10 +24,9 @@ export default function PengaturanAkun() {
         <p className="text-xs font-bold text-(--md-sys-color-on-surface)">
           Informasi Akun
         </p>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <InfoItem label="Nama" value={user?.nama} />
           <InfoItem label="Surel" value={user?.surel ?? "-"} />
-          <InfoItem label="Role" value={user?.role} />
         </div>
       </Card>
 
@@ -146,9 +145,7 @@ function HurufMutuCard() {
                 onChange={(event) =>
                   setDaftar((current) =>
                     current.map((row, i) =>
-                      i === index
-                        ? { ...row, min: event.target.value }
-                        : row,
+                      i === index ? { ...row, min: event.target.value } : row,
                     ),
                   )
                 }
@@ -158,9 +155,7 @@ function HurufMutuCard() {
                 onChange={(event) =>
                   setDaftar((current) =>
                     current.map((row, i) =>
-                      i === index
-                        ? { ...row, huruf: event.target.value }
-                        : row,
+                      i === index ? { ...row, huruf: event.target.value } : row,
                     ),
                   )
                 }
@@ -170,9 +165,7 @@ function HurufMutuCard() {
                 variant="text"
                 size="sm"
                 onClick={() =>
-                  setDaftar((current) =>
-                    current.filter((_, i) => i !== index),
-                  )
+                  setDaftar((current) => current.filter((_, i) => i !== index))
                 }
                 className="px-2 text-red-600 dark:text-red-400"
               >

@@ -14,6 +14,7 @@ const STATIC_MENU_ITEMS = [
   { id: "sidebar-dashboard", label: "Dashboard", path: "/" },
   { id: "sidebar-mahasiswa", label: "Mahasiswa", path: "/mahasiswa" },
   { id: "sidebar-asisten", label: "Asisten", path: "/asisten" },
+  { id: "sidebar-dosen", label: "Dosen", path: "/dosen" },
   { id: "sidebar-kurikulum", label: "Kurikulum", path: "/kurikulum" },
 ];
 
@@ -107,7 +108,10 @@ export const Sidebar: React.FC<SideBarProps> = ({ isOpen, onClose }) => {
   const staticMenuItems = isDosen
     ? STATIC_MENU_ITEMS
     : STATIC_MENU_ITEMS.filter(
-        (item) => item.path !== "/asisten" && item.path !== "/kurikulum",
+        (item) =>
+          item.path !== "/asisten" &&
+          item.path !== "/dosen" &&
+          item.path !== "/kurikulum",
       );
 
   const alatMenuItems: MenuItem = isDosen

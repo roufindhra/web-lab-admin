@@ -131,10 +131,7 @@ export default function Dashboard() {
             {user.nama}
           </p>
           <p className="mt-1 text-sm font-medium text-(--md-sys-color-on-surface-variant)">
-            {user.nip ? `NIP: ${user.nip}` : `NIM: ${user.nim}`} · Role:{" "}
-            <span className="font-semibold capitalize text-(--md-sys-color-primary)">
-              {user.role}
-            </span>
+            {user.nip ? `NIP: ${user.nip}` : `NIM: ${user.nim}`}
           </p>
         </Card>
       )}
