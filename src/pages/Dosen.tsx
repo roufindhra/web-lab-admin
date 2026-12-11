@@ -15,6 +15,14 @@ import { Card } from "@/components/ui/Card";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
+import {
+  MobileActions,
+  MobileCard,
+  MobileCardList,
+  MobileEmpty,
+  MobileField,
+} from "@/components/ui/MobileCardList";
+import { MobileSortBar } from "@/components/ui/MobileSortBar";
 import { Select } from "@/components/ui/Select";
 import { SortSummary } from "@/components/ui/SortSummary";
 import { SortableTh } from "@/components/ui/SortableTh";
@@ -254,16 +262,20 @@ export default function DosenPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-(--md-sys-color-on-surface)">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="break-words text-2xl font-bold text-(--md-sys-color-on-surface)">
             Dosen
           </h1>
           <p className="mt-1 text-sm text-(--md-sys-color-on-surface-variant)">
             Kelola akun dosen, kepakaran, dan praktikum yang diampu.
           </p>
         </div>
-        <Button variant="filled" onClick={openCreate}>
+        <Button
+          variant="filled"
+          onClick={openCreate}
+          className="w-full sm:w-auto"
+        >
           + Tambah Dosen
         </Button>
       </div>
@@ -274,13 +286,13 @@ export default function DosenPage() {
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <Input
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Cari nama, NIP, atau surel..."
-          containerClassName="w-64"
+          containerClassName="w-full sm:w-64"
         />
         <Select
           options={statusOptions}
@@ -289,7 +301,7 @@ export default function DosenPage() {
             setPage(1);
             setStatusFilter(value as StatusFilter);
           }}
-          containerClassName="w-40"
+          containerClassName="w-full sm:w-40"
         />
         <SortSummary
           sorts={sorts}
@@ -298,7 +310,8 @@ export default function DosenPage() {
         />
       </div>
 
-      <Card variant="outlined" className="p-0 overflow-x-auto">
+      <div className="hidden md:block">
+        <Card variant="outlined" className="p-0 overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-low) text-xs uppercase text-(--md-sys-color-on-surface-variant)">
             <tr>
@@ -448,9 +461,118 @@ export default function DosenPage() {
           </tbody>
         </table>
       </Card>
+      </div>
+
+      <MobileSortBar
+        options={[
+          { value: "nama", label: "Nama" },
+          { value: "nip", label: "NIP" },
+          { value: "surel", label: "Surel" },
+          { value: "is_active", label: "Status" },
+        ]}
+        sorts={sorts}
+        onSort={toggleSort}
+        onReset={resetSort}
+      />
+
+      <MobileCardList>
+        {isLoading ? (
+          <MobileEmpty>Memuat...</MobileEmpty>
+        ) : dosenList.length === 0 ? (
+          <MobileEmpty>Belum ada data dosen.</MobileEmpty>
+        ) : (
+          dosenList.map((dosen) => (
+            <MobileCard key={dosen.id}>
+              <div className="break-words font-semibold text-(--md-sys-color-on-surface)">
+                {dosen.nama}
+              </div>
+              <div className="mt-1">
+                <MobileField label="NIP">
+                  <span className="font-mono">{dosen.nip}</span>
+                </MobileField>
+                <MobileField label="Surel">{dosen.surel ?? "-"}</MobileField>
+                <MobileField label="Kepakaran">
+                  {dosen.kepakaran.length === 0 ? (
+                    <span className="text-(--md-sys-color-on-surface-variant) opacity-50">
+                      -
+                    </span>
+                  ) : (
+                    <span className="flex flex-wrap justify-end gap-1">
+                      {dosen.kepakaran.map((item) => (
+                        <span
+                          key={item}
+                          className="rounded-full bg-(--md-sys-color-surface-container) px-2 py-0.5 text-xs text-(--md-sys-color-on-surface-variant)"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </span>
+                  )}
+                </MobileField>
+                <MobileField label="Pengampu">
+                  {dosen.pengampu.length === 0 ? (
+                    <span className="text-(--md-sys-color-on-surface-variant) opacity-50">
+                      -
+                    </span>
+                  ) : (
+                    <span className="flex flex-wrap justify-end gap-1">
+                      {dosen.pengampu.map((item) => (
+                        <span
+                          key={item}
+                          className="rounded-full bg-(--md-sys-color-surface-container) px-2 py-0.5 text-xs text-(--md-sys-color-on-surface-variant)"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </span>
+                  )}
+                </MobileField>
+                <MobileField label="Status">
+                  <Badge tone={dosen.is_active ? "success" : "neutral"}>
+                    {dosen.is_active ? "Aktif" : "Nonaktif"}
+                  </Badge>
+                </MobileField>
+              </div>
+              <MobileActions>
+                <ActionIconButton
+                  symbol="✎"
+                  label="Edit"
+                  onClick={() => openEdit(dosen)}
+                />
+                <ActionIconButton
+                  symbol="🔑"
+                  label="Reset password ke NIP"
+                  onClick={() => {
+                    setResetError(null);
+                    setResetTarget(dosen);
+                  }}
+                  disabled={dosen.id === user?.id}
+                  title={
+                    dosen.id === user?.id
+                      ? "Tidak dapat mereset password akun sendiri di sini"
+                      : "Reset password ke NIP"
+                  }
+                />
+                <ActionIconButton
+                  symbol="🗑"
+                  label="Hapus"
+                  tone="danger"
+                  onClick={() => setDeleteTarget(dosen)}
+                  disabled={dosen.id === user?.id}
+                  title={
+                    dosen.id === user?.id
+                      ? "Tidak dapat menghapus akun sendiri"
+                      : "Hapus"
+                  }
+                />
+              </MobileActions>
+            </MobileCard>
+          ))
+        )}
+      </MobileCardList>
 
       {meta && meta.last_page > 1 && (
-        <div className="flex items-center justify-end gap-2 text-sm text-(--md-sys-color-on-surface-variant)">
+        <div className="flex flex-col gap-2 text-sm text-(--md-sys-color-on-surface-variant) sm:flex-row sm:items-center sm:justify-end">
           <Button
             variant="outlined"
             size="sm"
@@ -459,7 +581,7 @@ export default function DosenPage() {
           >
             Sebelumnya
           </Button>
-          <span>
+          <span className="whitespace-nowrap text-center">
             Halaman {meta.current_page} / {meta.last_page}
           </span>
           <Button
@@ -538,7 +660,7 @@ export default function DosenPage() {
             </div>
             <div className="space-y-2">
               {form.kepakaran.map((item, index) => (
-                <div key={index} className="flex items-end gap-2">
+                <div key={index} className="flex flex-wrap items-end gap-2">
                   <Input
                     value={item}
                     onChange={(event) =>
@@ -627,7 +749,7 @@ export default function DosenPage() {
             untuk mengembalikannya ke NIP.
           </p>
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex flex-wrap justify-end gap-2 pt-2">
             <Button variant="outlined" onClick={closeForm} disabled={isSaving}>
               Batal
             </Button>
@@ -655,7 +777,7 @@ export default function DosenPage() {
             </span>
             ? Semua sesi aktif akan dicabut dan data dosen dihapus permanen.
           </p>
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex flex-wrap justify-end gap-2 pt-2">
             <Button
               variant="outlined"
               onClick={() => setDeleteTarget(null)}
@@ -684,7 +806,7 @@ export default function DosenPage() {
             akan direset ke NIP dan semua sesi aktif akan keluar. Lanjutkan?
           </p>
           {resetError && <p className="text-xs text-red-500">{resetError}</p>}
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex flex-wrap justify-end gap-2 pt-2">
             <Button
               variant="outlined"
               onClick={() => setResetTarget(null)}
