@@ -167,9 +167,9 @@ function DaftarUjian({ slug }: { slug?: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-bold text-(--md-sys-color-on-surface)">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h2 className="break-words text-lg font-bold text-(--md-sys-color-on-surface)">
             Ujian dan Kuis
           </h2>
           <p className="mt-1 text-sm text-(--md-sys-color-on-surface-variant)">
@@ -180,6 +180,7 @@ function DaftarUjian({ slug }: { slug?: string }) {
           variant="filled"
           onClick={bukaTambah}
           disabled={!bisaBuat}
+          className="w-full sm:w-auto"
           title={
             bisaBuat
               ? undefined
@@ -207,7 +208,7 @@ function DaftarUjian({ slug }: { slug?: string }) {
           </Button>
         </Card>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {ujianList.map((ujian) => {
             const bobot = totalBobot(ujian.komponen)
             const bolehKelolaUjian = isDosen || ujian.status !== 'selesai'
@@ -229,7 +230,7 @@ function DaftarUjian({ slug }: { slug?: string }) {
                 <div className="flex items-start justify-between gap-2">
                   <Link
                     to={`/praktikum/${slug}/ujian/${ujian.id}`}
-                    className="font-semibold text-(--md-sys-color-on-surface) hover:text-(--md-sys-color-primary) hover:underline"
+                    className="break-words font-semibold text-(--md-sys-color-on-surface) hover:text-(--md-sys-color-primary) hover:underline"
                   >
                     {ujian.nama}
                   </Link>

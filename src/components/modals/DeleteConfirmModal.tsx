@@ -49,7 +49,7 @@ export default function DeleteConfirmModal({
           Tindakan ini tidak dapat dibatalkan.
         </p>
 
-        <div className="flex justify-end gap-2 border-t border-(--md-sys-color-outline-variant) pt-4">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-(--md-sys-color-outline-variant) pt-4">
           <Button
             type="button"
             variant="outlined"

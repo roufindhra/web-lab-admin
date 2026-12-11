@@ -88,7 +88,7 @@ export default function Kurikulum() {
 
       <div
         id="daftar-materi"
-        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
       >
         {praktikumList.map((praktikum) => (
           <button
@@ -101,7 +101,7 @@ export default function Kurikulum() {
               variant="outlined"
               className="h-full transition-all hover:border-(--md-sys-color-primary) hover:shadow-md cursor-pointer"
             >
-              <h2 className="font-semibold text-(--md-sys-color-on-surface)">
+              <h2 className="break-words font-semibold text-(--md-sys-color-on-surface)">
                 {praktikum.label}
               </h2>
               <span className="mt-3 inline-block rounded-full bg-(--md-sys-color-surface-container-high) px-2.5 py-0.5 text-xs font-medium text-(--md-sys-color-on-surface-variant)">

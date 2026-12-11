@@ -28,9 +28,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const sizeClasses = {
-      sm: "px-3.5 py-2 text-xs font-semibold leading-none gap-1.5",
-      md: "px-5 py-2.5 text-sm font-semibold leading-none gap-2",
-      lg: "px-6 py-3.5 text-base font-semibold leading-none gap-2.5",
+      sm: "min-h-11 px-3.5 py-2 text-xs font-semibold leading-none gap-1.5 sm:min-h-0",
+      md: "min-h-11 px-5 py-2.5 text-sm font-semibold leading-none gap-2 sm:min-h-0",
+      lg: "min-h-11 px-6 py-3.5 text-base font-semibold leading-none gap-2.5",
     };
 
     const fabSizeClasses = {

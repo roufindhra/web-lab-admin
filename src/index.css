@@ -92,6 +92,25 @@ html, body {
   }
 }
 
+@keyframes slide-in-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet-in {
+  animation: slide-in-up 0.25s ease-out;
+}
+
+@media (min-width: 640px) {
+  .animate-sheet-in {
+    animation: slide-in-right 0.3s ease-out;
+  }
+}
+
 .animate-slide-in-right {
   animation: slide-in-right 0.3s ease-out;
 }
@@ -127,8 +146,14 @@ html, body {
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 0.125rem;
-  padding: 0 1.5rem;
+  padding: 0 1rem;
   border-bottom: 1px solid var(--md-sys-color-primary);
+}
+
+@media (min-width: 640px) {
+  .chrome-tabs {
+    padding: 0 1.5rem;
+  }
 }
 
 .chrome-tab {

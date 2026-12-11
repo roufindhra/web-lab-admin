@@ -18,6 +18,14 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
 import { SortSummary } from "@/components/ui/SortSummary";
 import { SortableTh } from "@/components/ui/SortableTh";
+import {
+  MobileActions,
+  MobileCard,
+  MobileCardList,
+  MobileEmpty,
+  MobileField,
+} from "@/components/ui/MobileCardList";
+import { MobileSortBar } from "@/components/ui/MobileSortBar";
 import { useTableSort } from "@/hooks/useTableSort";
 import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
@@ -153,7 +161,9 @@ export default function Asisten() {
           },
         },
         {
-          element: "#atur-asisten",
+          element: window.matchMedia("(max-width: 767px)").matches
+          ? "#atur-asisten-mobile"
+          : "#atur-asisten",
           popover: {
             title: "Atur Status dan Ampuan Asisten Laboratorium",
             description:
@@ -297,21 +307,21 @@ export default function Asisten() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-bold text-(--md-sys-color-on-surface)">
+        <h1 className="break-words text-2xl font-bold text-(--md-sys-color-on-surface)">
           Manajemen Asisten
         </h1>
-        <p className="mt-1 text-sm text-(--md-sys-color-on-surface-variant)">
+        <p className="mt-1 break-words text-sm text-(--md-sys-color-on-surface-variant)">
           Tetapkan mahasiswa sebagai asisten dan atur praktikum yang diampu.
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <Input
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Cari nama atau NIM..."
-          containerClassName="w-64"
+          containerClassName="w-full sm:w-64"
         />
         <div
           id="filter-asisten"
@@ -352,8 +362,9 @@ export default function Asisten() {
         onReset={resetSort}
       />
 
-      <Card variant="outlined" className="p-0 overflow-x-auto">
-        <table className="w-full text-left text-sm">
+      <div className="hidden md:block">
+        <Card variant="outlined" className="p-0 overflow-x-auto">
+          <table className="w-full text-left text-sm">
           <thead className="border-b border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-low) text-xs uppercase text-(--md-sys-color-on-surface-variant)">
             <tr>
               <SortableTh
@@ -468,14 +479,101 @@ export default function Asisten() {
             )}
           </tbody>
         </table>
-      </Card>
+        </Card>
+      </div>
+
+      <MobileSortBar
+        options={[
+          { value: "nim", label: "NIM" },
+          { value: "nama", label: "Nama" },
+          { value: "angkatan", label: "Angkatan" },
+          { value: "is_active_asisten", label: "Status" },
+        ]}
+        sorts={sorts}
+        onSort={toggleSort}
+        onReset={resetSort}
+      />
+
+      <MobileCardList>
+        {isLoading ? (
+          <MobileEmpty>Memuat...</MobileEmpty>
+        ) : students.length === 0 ? (
+          <MobileEmpty>
+            {hasActiveFilter
+              ? "Tidak ada mahasiswa yang cocok dengan filter."
+              : "Belum ada data mahasiswa."}
+          </MobileEmpty>
+        ) : (
+          students.map((student, index) => {
+            const pengampu = student.pengampu_praktikum ?? [];
+            return (
+              <MobileCard key={student.id}>
+                <div className="font-semibold break-words text-(--md-sys-color-on-surface)">
+                  {student.nama}
+                </div>
+                <div className="mt-1">
+                  <MobileField label="NIM">
+                    <span className="font-mono">{student.nim}</span>
+                  </MobileField>
+                  <MobileField label="Angkatan">{student.angkatan}</MobileField>
+                  <MobileField label="Status">
+                    <StatusBadge mahasiswa={student} />
+                  </MobileField>
+                  <div className="flex items-start justify-between gap-3 py-1 text-sm">
+                    <span className="shrink-0 text-xs font-medium text-(--md-sys-color-on-surface-variant)">
+                      Pengampu
+                    </span>
+                    <div className="min-w-0 text-right">
+                      {pengampu.length === 0 ? (
+                        <span className="text-(--md-sys-color-on-surface-variant) opacity-50">
+                          -
+                        </span>
+                      ) : (
+                        <ul className="space-y-0.5">
+                          {pengampu.map((slug) => {
+                            const plugs = student.pengampu_plug?.[slug] ?? [];
+
+                            return (
+                              <li
+                                key={slug}
+                                className="break-words text-xs text-(--md-sys-color-on-surface-variant)"
+                              >
+                                {namaPraktikum(slug)}
+                                {plugs.length > 0 && (
+                                  <span className="opacity-70">
+                                    {" : ("}
+                                    {plugs.join(", ")}
+                                    {")"}
+                                  </span>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <MobileActions>
+                  <ActionIconButton
+                    id={index === 0 ? "atur-asisten-mobile" : undefined}
+                    symbol="✎"
+                    label="Atur"
+                    onClick={() => openEditModal(student)}
+                  />
+                </MobileActions>
+              </MobileCard>
+            );
+          })
+        )}
+      </MobileCardList>
 
       {meta && (
-        <div className="flex items-center justify-between text-sm text-(--md-sys-color-on-surface-variant)">
+        <div className="flex flex-col gap-2 text-sm text-(--md-sys-color-on-surface-variant) sm:flex-row sm:items-center sm:justify-between">
           <span>
             Menampilkan {students.length} dari {meta.total} mahasiswa
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="outlined"
               size="sm"
@@ -484,7 +582,7 @@ export default function Asisten() {
             >
               Sebelumnya
             </Button>
-            <span>
+            <span className="whitespace-nowrap">
               Halaman {meta.current_page} / {meta.last_page}
             </span>
             <Button

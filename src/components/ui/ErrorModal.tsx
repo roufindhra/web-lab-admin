@@ -102,7 +102,7 @@ export function ErrorModal({ error, onClose }: ErrorModalProps) {
           </details>
         )}
 
-        <div className="flex justify-end gap-2 border-t border-(--md-sys-color-outline-variant) pt-4">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-(--md-sys-color-outline-variant) pt-4">
           {showRetry && (
             <Button variant="outlined" onClick={handleRetry}>
               Coba Lagi

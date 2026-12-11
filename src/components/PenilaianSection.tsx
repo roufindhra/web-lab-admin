@@ -15,6 +15,14 @@ import { Card } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
+import {
+  MobileActions,
+  MobileCard,
+  MobileCardList,
+  MobileEmpty,
+  MobileField,
+} from "@/components/ui/MobileCardList";
+import { MobileSortBar } from "@/components/ui/MobileSortBar";
 import { SortSummary } from "@/components/ui/SortSummary";
 import { SortableTh } from "@/components/ui/SortableTh";
 import { useTableSort } from "@/hooks/useTableSort";
@@ -184,7 +192,7 @@ export default function PenilaianSection({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-lg font-bold text-(--md-sys-color-on-surface)">
           Rule Penilaian (Pertemuan)
         </h2>
@@ -201,128 +209,210 @@ export default function PenilaianSection({
         onReset={resetSort}
       />
 
-      <Card variant="outlined" className="p-0 overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-low) text-xs uppercase text-(--md-sys-color-on-surface-variant)">
-            <tr>
-              <SortableTh
-                label="No."
-                column="nomor"
-                sorts={sorts}
-                onSort={toggleSort}
-                align="center"
-              />
-              <SortableTh
-                label="Materi"
-                column="materi"
-                sorts={sorts}
-                onSort={toggleSort}
-                align="center"
-              />
-              <SortableTh
-                label="Mulai"
-                column="tanggal_mulai"
-                sorts={sorts}
-                onSort={toggleSort}
-                align="center"
-              />
-              <SortableTh
-                label="Selesai"
-                column="tanggal_selesai"
-                sorts={sorts}
-                onSort={toggleSort}
-                align="center"
-              />
-              <SortableTh
-                label="Bobot"
-                column="bobot"
-                sorts={sorts}
-                onSort={toggleSort}
-                align="center"
-              />
-              <th className="px-4 py-3 text-center">Parameter</th>
-              <th className="px-4 py-3 text-center">Aksi</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-(--md-sys-color-outline-variant) text-(--md-sys-color-on-surface)">
-            {pertemuan.length === 0 ? (
+      <div className="hidden md:block">
+        <Card variant="outlined" className="p-0 overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-low) text-xs uppercase text-(--md-sys-color-on-surface-variant)">
               <tr>
-                <td
-                  colSpan={7}
-                  className="px-4 py-8 text-center text-(--md-sys-color-on-surface-variant)"
-                >
-                  Belum ada rule penilaian. Tambahkan pertemuan untuk mulai
-                  menilai.
-                </td>
+                <SortableTh
+                  label="No."
+                  column="nomor"
+                  sorts={sorts}
+                  onSort={toggleSort}
+                  align="center"
+                />
+                <SortableTh
+                  label="Materi"
+                  column="materi"
+                  sorts={sorts}
+                  onSort={toggleSort}
+                  align="center"
+                />
+                <SortableTh
+                  label="Mulai"
+                  column="tanggal_mulai"
+                  sorts={sorts}
+                  onSort={toggleSort}
+                  align="center"
+                />
+                <SortableTh
+                  label="Selesai"
+                  column="tanggal_selesai"
+                  sorts={sorts}
+                  onSort={toggleSort}
+                  align="center"
+                />
+                <SortableTh
+                  label="Bobot"
+                  column="bobot"
+                  sorts={sorts}
+                  onSort={toggleSort}
+                  align="center"
+                />
+                <th className="px-4 py-3 text-center">Parameter</th>
+                <th className="px-4 py-3 text-center">Aksi</th>
               </tr>
-            ) : (
-              sortedPertemuan.map((item) => (
-                <tr
-                  key={item.id}
-                  className="hover:bg-(--md-sys-color-surface-container-high) transition-colors"
-                >
-                  <td className="px-4 py-3 text-center font-medium">{item.nomor}</td>
-                  <td className="px-4 py-3 text-center">
-                    {item.materi ? (
-                      <span>
-                        <span className="mr-1.5 font-mono text-xs text-(--md-sys-color-on-surface-variant)">
-                          M{item.materi.materi_id}
-                        </span>
-                        {item.materi.materi_nama}
-                      </span>
-                    ) : (
-                      <span className="text-(--md-sys-color-on-surface-variant) opacity-50">
-                        -
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 whitespace-nowrap text-center">
-                    {formatTanggal(item.tanggal_mulai)}
-                  </td>
-                  <td className="px-4 py-3 whitespace-nowrap text-center">
-                    {item.tanggal_selesai ? (
-                      formatTanggal(item.tanggal_selesai)
-                    ) : (
-                      <span className="text-(--md-sys-color-on-surface-variant) opacity-50">
-                        -
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-center">{item.bobot}%</td>
-                  <td className="px-4 py-3 text-center">
-                    <div className="flex flex-wrap justify-center gap-1">
-                      {item.parameter.map((p) => (
-                        <span
-                          key={p.nama}
-                          className="rounded-full bg-(--md-sys-color-surface-container) px-2 py-0.5 text-xs text-(--md-sys-color-on-surface-variant)"
-                        >
-                          {p.nama} {p.bobot}%
-                        </span>
-                      ))}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 text-center">
-                    <div className="flex justify-center gap-1">
-                      <ActionIconButton
-                        symbol="✎"
-                        label="Edit"
-                        onClick={() => openEdit(item)}
-                      />
-                      <ActionIconButton
-                        symbol="🗑"
-                        label={deletingId === item.id ? "Menghapus..." : "Hapus"}
-                        tone="danger"
-                        onClick={() => handleDelete(item)}
-                        disabled={deletingId === item.id}
-                      />
-                    </div>
+            </thead>
+            <tbody className="divide-y divide-(--md-sys-color-outline-variant) text-(--md-sys-color-on-surface)">
+              {pertemuan.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={7}
+                    className="px-4 py-8 text-center text-(--md-sys-color-on-surface-variant)"
+                  >
+                    Belum ada rule penilaian. Tambahkan pertemuan untuk mulai
+                    menilai.
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </Card>
+              ) : (
+                sortedPertemuan.map((item) => (
+                  <tr
+                    key={item.id}
+                    className="hover:bg-(--md-sys-color-surface-container-high) transition-colors"
+                  >
+                    <td className="px-4 py-3 text-center font-medium">{item.nomor}</td>
+                    <td className="px-4 py-3 text-center">
+                      {item.materi ? (
+                        <span>
+                          <span className="mr-1.5 font-mono text-xs text-(--md-sys-color-on-surface-variant)">
+                            M{item.materi.materi_id}
+                          </span>
+                          {item.materi.materi_nama}
+                        </span>
+                      ) : (
+                        <span className="text-(--md-sys-color-on-surface-variant) opacity-50">
+                          -
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap text-center">
+                      {formatTanggal(item.tanggal_mulai)}
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap text-center">
+                      {item.tanggal_selesai ? (
+                        formatTanggal(item.tanggal_selesai)
+                      ) : (
+                        <span className="text-(--md-sys-color-on-surface-variant) opacity-50">
+                          -
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-center">{item.bobot}%</td>
+                    <td className="px-4 py-3 text-center">
+                      <div className="flex flex-wrap justify-center gap-1">
+                        {item.parameter.map((p) => (
+                          <span
+                            key={p.nama}
+                            className="rounded-full bg-(--md-sys-color-surface-container) px-2 py-0.5 text-xs text-(--md-sys-color-on-surface-variant)"
+                          >
+                            {p.nama} {p.bobot}%
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-center">
+                      <div className="flex justify-center gap-1">
+                        <ActionIconButton
+                          symbol="✎"
+                          label="Edit"
+                          onClick={() => openEdit(item)}
+                        />
+                        <ActionIconButton
+                          symbol="🗑"
+                          label={deletingId === item.id ? "Menghapus..." : "Hapus"}
+                          tone="danger"
+                          onClick={() => handleDelete(item)}
+                          disabled={deletingId === item.id}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </Card>
+      </div>
+
+      <MobileSortBar
+        options={[
+          { value: "nomor", label: "No." },
+          { value: "materi", label: "Materi" },
+          { value: "tanggal_mulai", label: "Mulai" },
+          { value: "tanggal_selesai", label: "Selesai" },
+          { value: "bobot", label: "Bobot" },
+        ]}
+        sorts={sorts}
+        onSort={toggleSort}
+        onReset={resetSort}
+      />
+
+      <MobileCardList>
+        {pertemuan.length === 0 ? (
+          <MobileEmpty>
+            Belum ada rule penilaian. Tambahkan pertemuan untuk mulai menilai.
+          </MobileEmpty>
+        ) : (
+          sortedPertemuan.map((item) => (
+            <MobileCard key={item.id}>
+              <MobileField label="No.">{item.nomor}</MobileField>
+              <MobileField label="Materi">
+                {item.materi ? (
+                  <span>
+                    <span className="mr-1.5 font-mono text-xs text-(--md-sys-color-on-surface-variant)">
+                      M{item.materi.materi_id}
+                    </span>
+                    {item.materi.materi_nama}
+                  </span>
+                ) : (
+                  <span className="text-(--md-sys-color-on-surface-variant) opacity-50">
+                    -
+                  </span>
+                )}
+              </MobileField>
+              <MobileField label="Mulai">
+                {formatTanggal(item.tanggal_mulai)}
+              </MobileField>
+              <MobileField label="Selesai">
+                {item.tanggal_selesai ? (
+                  formatTanggal(item.tanggal_selesai)
+                ) : (
+                  <span className="text-(--md-sys-color-on-surface-variant) opacity-50">
+                    -
+                  </span>
+                )}
+              </MobileField>
+              <MobileField label="Bobot">{item.bobot}%</MobileField>
+              <MobileField label="Parameter">
+                <span className="flex flex-wrap justify-end gap-1">
+                  {item.parameter.map((p) => (
+                    <span
+                      key={p.nama}
+                      className="rounded-full bg-(--md-sys-color-surface-container) px-2 py-0.5 text-xs text-(--md-sys-color-on-surface-variant)"
+                    >
+                      {p.nama} {p.bobot}%
+                    </span>
+                  ))}
+                </span>
+              </MobileField>
+              <MobileActions>
+                <ActionIconButton
+                  symbol="✎"
+                  label="Edit"
+                  onClick={() => openEdit(item)}
+                />
+                <ActionIconButton
+                  symbol="🗑"
+                  label={deletingId === item.id ? "Menghapus..." : "Hapus"}
+                  tone="danger"
+                  onClick={() => handleDelete(item)}
+                  disabled={deletingId === item.id}
+                />
+              </MobileActions>
+            </MobileCard>
+          ))
+        )}
+      </MobileCardList>
 
       <Dialog
         isOpen={isFormOpen}
@@ -334,7 +424,7 @@ export default function PenilaianSection({
         }
       >
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input
               label="Nomor"
               type="number"

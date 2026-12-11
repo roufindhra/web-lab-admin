@@ -68,8 +68,8 @@ function Layout({ slug }: { slug?: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+        <div className="min-w-0">
           <Link
             to="/praktikum"
             className="text-xs font-semibold text-(--md-sys-color-primary) hover:underline"
@@ -77,8 +77,8 @@ function Layout({ slug }: { slug?: string }) {
             ← Kembali ke Daftar Praktikum
           </Link>
 
-          <div className="mt-2 flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-(--md-sys-color-on-surface)">
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <h1 className="break-words text-2xl font-bold text-(--md-sys-color-on-surface)">
               {praktikum.label}
             </h1>
             <Badge tone={praktikum.is_active ? 'success' : 'neutral'}>
@@ -90,7 +90,7 @@ function Layout({ slug }: { slug?: string }) {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           <EksporActions
             praktikum={praktikum}
             canManage={isDosen}
@@ -100,7 +100,7 @@ function Layout({ slug }: { slug?: string }) {
       </div>
 
       <div>
-        <div className="-mx-6">
+        <div className="-mx-4 sm:-mx-6">
           <Tabs
             items={[
               { label: 'Harian', to: `/praktikum/${praktikum.slug}`, end: true },

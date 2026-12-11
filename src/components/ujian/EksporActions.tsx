@@ -62,8 +62,8 @@ export function EksporActions({
     <div ref={wrapperRef} className="group relative inline-flex items-center">
       <div
         className={cn(
-          "absolute right-full top-1/2 z-20 mr-2 flex -translate-y-1/2 items-center gap-0.5 rounded-full border border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-high) p-1 shadow-lg transition-all duration-200",
-          "after:absolute after:-right-2 after:-top-2 after:-bottom-2 after:w-2 after:content-['']",
+          "absolute left-full top-1/2 z-20 ml-2 flex -translate-y-1/2 items-center gap-0.5 rounded-full border border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-high) p-1 shadow-lg transition-all duration-200 sm:left-auto sm:right-full sm:mr-2",
+          "after:absolute after:-left-2 after:-top-2 after:-bottom-2 after:w-2 after:content-[''] sm:after:left-auto sm:after:-right-2",
           "pointer-events-none translate-x-2 opacity-0",
           "group-hover:pointer-events-auto group-hover:translate-x-0 group-hover:opacity-100",
           "group-focus-within:pointer-events-auto group-focus-within:translate-x-0 group-focus-within:opacity-100",

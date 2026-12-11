@@ -15,6 +15,14 @@ import { ActionIconButton } from "@/components/ui/ActionIconButton";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Buttons";
 import { Card } from "@/components/ui/Card";
+import {
+  MobileActions,
+  MobileCard,
+  MobileCardList,
+  MobileEmpty,
+  MobileField,
+} from "@/components/ui/MobileCardList";
+import { MobileSortBar } from "@/components/ui/MobileSortBar";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { SortSummary } from "@/components/ui/SortSummary";
@@ -202,13 +210,16 @@ export default function PeminjamanPage() {
         Peminjaman Alat
       </h1>
 
-      <div id="cari-pengajuan" className="flex flex-wrap items-center gap-3">
+      <div
+        id="cari-pengajuan"
+        className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"
+      >
         <Input
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Cari nama, NIM, keperluan, inventaris..."
-          containerClassName="w-64"
+          containerClassName="w-full sm:w-64"
         />
         <Select
           options={statusOptions}
@@ -217,7 +228,7 @@ export default function PeminjamanPage() {
             setPage(1);
             setStatus(val);
           }}
-          containerClassName="w-48"
+          containerClassName="w-full sm:w-48"
         />
         <Input
           type="date"
@@ -226,10 +237,12 @@ export default function PeminjamanPage() {
             setPage(1);
             setDateFrom(event.target.value);
           }}
-          containerClassName="w-40"
+          containerClassName="w-full sm:w-40"
           title="Dari tanggal"
         />
-        <span className="text-(--md-sys-color-on-surface-variant)">—</span>
+        <span className="hidden text-(--md-sys-color-on-surface-variant) sm:inline">
+          —
+        </span>
         <Input
           type="date"
           value={dateTo}
@@ -237,7 +250,7 @@ export default function PeminjamanPage() {
             setPage(1);
             setDateTo(event.target.value);
           }}
-          containerClassName="w-40"
+          containerClassName="w-full sm:w-40"
           title="Sampai tanggal"
         />
         {hasActiveFilter && (
@@ -263,202 +276,354 @@ export default function PeminjamanPage() {
         onReset={resetSort}
       />
 
-      <Card variant="outlined" className="p-0 overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-low) text-xs uppercase text-(--md-sys-color-on-surface-variant)">
-            <tr>
-              <SortableTh
-                label="Diajukan"
-                column="created_at"
-                sorts={sorts}
-                onSort={toggleSort}
-                align="center"
-              />
-              <SortableTh
-                label="Peminjam"
-                column="nama"
-                sorts={sorts}
-                onSort={toggleSort}
-                align="center"
-              />
-              <SortableTh
-                label="Keperluan"
-                column="keperluan"
-                sorts={sorts}
-                onSort={toggleSort}
-                align="center"
-              />
-              <th className="px-4 py-3 text-center">Alat</th>
-              <SortableTh
-                label="Status"
-                column="status"
-                sorts={sorts}
-                onSort={toggleSort}
-                align="center"
-              />
-              <th className="px-4 py-3 text-center">Aksi</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-(--md-sys-color-outline-variant) text-(--md-sys-color-on-surface)">
-            {isLoading ? (
+      <div className="hidden md:block">
+        <Card variant="outlined" className="p-0 overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-low) text-xs uppercase text-(--md-sys-color-on-surface-variant)">
               <tr>
-                <td
-                  colSpan={6}
-                  className="px-4 py-12 text-center text-(--md-sys-color-on-surface-variant)"
-                >
-                  Memuat...
-                </td>
+                <SortableTh
+                  label="Diajukan"
+                  column="created_at"
+                  sorts={sorts}
+                  onSort={toggleSort}
+                  align="center"
+                />
+                <SortableTh
+                  label="Peminjam"
+                  column="nama"
+                  sorts={sorts}
+                  onSort={toggleSort}
+                  align="center"
+                />
+                <SortableTh
+                  label="Keperluan"
+                  column="keperluan"
+                  sorts={sorts}
+                  onSort={toggleSort}
+                  align="center"
+                />
+                <th className="px-4 py-3 text-center">Alat</th>
+                <SortableTh
+                  label="Status"
+                  column="status"
+                  sorts={sorts}
+                  onSort={toggleSort}
+                  align="center"
+                />
+                <th className="px-4 py-3 text-center">Aksi</th>
               </tr>
-            ) : peminjamanList.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={6}
-                  className="px-4 py-12 text-center text-(--md-sys-color-on-surface-variant)"
-                >
-                  {hasActiveFilter
-                    ? "Tidak ada peminjaman yang cocok dengan filter."
-                    : "Belum ada pengajuan peminjaman."}
-                </td>
-              </tr>
-            ) : (
-              peminjamanList.map((peminjaman) => {
-                const sedangBerjalan =
-                  peminjaman.status === "disetujui" &&
-                  peminjaman.returned_at === null;
-
-                return (
-                  <tr
-                    key={peminjaman.id}
-                    className="hover:bg-(--md-sys-color-surface-container-high) transition-colors"
+            </thead>
+            <tbody className="divide-y divide-(--md-sys-color-outline-variant) text-(--md-sys-color-on-surface)">
+              {isLoading ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="px-4 py-12 text-center text-(--md-sys-color-on-surface-variant)"
                   >
-                    <td className="whitespace-nowrap px-4 py-3 text-center text-(--md-sys-color-on-surface-variant)">
-                      {formatWaktu(peminjaman.dibuat_pada)}
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <span className="font-medium">{peminjaman.nama}</span>
-                      {peminjaman.keperluan === "penyewaan_komersil" ? (
-                        <span className="block text-xs text-(--md-sys-color-on-surface-variant)">
-                          {peminjaman.no_hp ?? "-"}
-                          {peminjaman.institusi && ` · ${peminjaman.institusi}`}
-                        </span>
-                      ) : (
-                        <span className="block font-mono text-xs text-(--md-sys-color-on-surface-variant)">
-                          {peminjaman.nim}
-                        </span>
-                      )}
-                    </td>
-                    <td className="max-w-48 px-4 py-3 text-center">
-                      {peminjaman.keperluan_label}
-                      {peminjaman.praktikum_slug &&
-                        praktikumLabels[peminjaman.praktikum_slug] && (
+                    Memuat...
+                  </td>
+                </tr>
+              ) : peminjamanList.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="px-4 py-12 text-center text-(--md-sys-color-on-surface-variant)"
+                  >
+                    {hasActiveFilter
+                      ? "Tidak ada peminjaman yang cocok dengan filter."
+                      : "Belum ada pengajuan peminjaman."}
+                  </td>
+                </tr>
+              ) : (
+                peminjamanList.map((peminjaman) => {
+                  const sedangBerjalan =
+                    peminjaman.status === "disetujui" &&
+                    peminjaman.returned_at === null;
+
+                  return (
+                    <tr
+                      key={peminjaman.id}
+                      className="hover:bg-(--md-sys-color-surface-container-high) transition-colors"
+                    >
+                      <td className="whitespace-nowrap px-4 py-3 text-center text-(--md-sys-color-on-surface-variant)">
+                        {formatWaktu(peminjaman.dibuat_pada)}
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <span className="font-medium">{peminjaman.nama}</span>
+                        {peminjaman.keperluan === "penyewaan_komersil" ? (
                           <span className="block text-xs text-(--md-sys-color-on-surface-variant)">
-                            {praktikumLabels[peminjaman.praktikum_slug]}
+                            {peminjaman.no_hp ?? "-"}
+                            {peminjaman.institusi && ` · ${peminjaman.institusi}`}
+                          </span>
+                        ) : (
+                          <span className="block font-mono text-xs text-(--md-sys-color-on-surface-variant)">
+                            {peminjaman.nim}
                           </span>
                         )}
-                      {peminjaman.keperluan === "penyewaan_komersil" &&
-                        peminjaman.tanggal_pinjam &&
-                        peminjaman.tanggal_kembali && (
-                          <span className="block text-xs text-(--md-sys-color-on-surface-variant)">
-                            {peminjaman.tanggal_pinjam} →{" "}
-                            {peminjaman.tanggal_kembali}
-                          </span>
-                        )}
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <ul className="space-y-0.5">
-                        {peminjaman.items.map((item) => (
-                          <li
-                            key={item.id}
-                            className="text-(--md-sys-color-on-surface-variant)"
-                          >
-                            <span className="font-mono text-xs">
-                              {item.inventaris}
-                            </span>{" "}
-                            {item.nama_alat ?? "-"} ×{item.jumlah}
-                          </li>
-                        ))}
-                      </ul>
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <Badge tone={STATUS_TONES[peminjaman.status]}>
-                        {STATUS_LABELS[peminjaman.status]}
-                      </Badge>
-                      {peminjaman.status === "disetujui" && (
-                        <span className="mt-1 block text-xs text-(--md-sys-color-on-surface-variant)">
-                          {peminjaman.returned_at
-                            ? `Dikembalikan ${formatWaktu(peminjaman.returned_at)}`
-                            : `Disetujui ${peminjaman.approved_by ?? "-"} — sedang dipinjam`}
-                        </span>
-                      )}
-                      {peminjaman.status === "ditolak" &&
-                        peminjaman.catatan && (
-                          <span className="mt-1 block text-xs text-red-500">
-                            {peminjaman.catatan}
-                          </span>
-                        )}
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <div className="flex flex-wrap items-center justify-center gap-1">
-                        {peminjaman.status === "pending" &&
-                          (peminjaman.can_process ? (
-                            <>
-                              <ActionIconButton
-                                symbol="✓"
-                                label="Setujui"
-                                tone="success"
-                                onClick={() => setApproveTarget(peminjaman)}
-                              />
-                              <ActionIconButton
-                                symbol="✎"
-                                label="Revisi"
-                                onClick={() => setRevisiTarget(peminjaman)}
-                              />
-                              <ActionIconButton
-                                symbol="✕"
-                                label="Tolak"
-                                tone="danger"
-                                onClick={() => setTolakTarget(peminjaman)}
-                              />
-                            </>
-                          ) : (
-                            <span
-                              className="text-xs text-(--md-sys-color-on-surface-variant) opacity-60"
-                              title="Di luar plug ampuan Anda"
-                            >
-                              Menunggu persetujuan dosen
+                      </td>
+                      <td className="max-w-48 px-4 py-3 text-center">
+                        {peminjaman.keperluan_label}
+                        {peminjaman.praktikum_slug &&
+                          praktikumLabels[peminjaman.praktikum_slug] && (
+                            <span className="block text-xs text-(--md-sys-color-on-surface-variant)">
+                              {praktikumLabels[peminjaman.praktikum_slug]}
                             </span>
-                          ))}
-                        {sedangBerjalan &&
-                          (peminjaman.can_process ? (
-                            <ActionIconButton
-                              symbol="↩"
-                              label="Konfirmasi Pengembalian"
-                              onClick={() => setKembalikanTarget(peminjaman)}
-                            />
-                          ) : (
-                            <span
-                              className="text-xs text-(--md-sys-color-on-surface-variant) opacity-60"
-                              title="Di luar plug ampuan Anda"
-                            >
-                              Menunggu dosen
+                          )}
+                        {peminjaman.keperluan === "penyewaan_komersil" &&
+                          peminjaman.tanggal_pinjam &&
+                          peminjaman.tanggal_kembali && (
+                            <span className="block text-xs text-(--md-sys-color-on-surface-variant)">
+                              {peminjaman.tanggal_pinjam} →{" "}
+                              {peminjaman.tanggal_kembali}
                             </span>
+                          )}
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <ul className="space-y-0.5">
+                          {peminjaman.items.map((item) => (
+                            <li
+                              key={item.id}
+                              className="text-(--md-sys-color-on-surface-variant)"
+                            >
+                              <span className="font-mono text-xs">
+                                {item.inventaris}
+                              </span>{" "}
+                              {item.nama_alat ?? "-"} ×{item.jumlah}
+                            </li>
                           ))}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </Card>
+                        </ul>
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <Badge tone={STATUS_TONES[peminjaman.status]}>
+                          {STATUS_LABELS[peminjaman.status]}
+                        </Badge>
+                        {peminjaman.status === "disetujui" && (
+                          <span className="mt-1 block text-xs text-(--md-sys-color-on-surface-variant)">
+                            {peminjaman.returned_at
+                              ? `Dikembalikan ${formatWaktu(peminjaman.returned_at)}`
+                              : `Disetujui ${peminjaman.approved_by ?? "-"} — sedang dipinjam`}
+                          </span>
+                        )}
+                        {peminjaman.status === "ditolak" &&
+                          peminjaman.catatan && (
+                            <span className="mt-1 block text-xs text-red-500">
+                              {peminjaman.catatan}
+                            </span>
+                          )}
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <div className="flex flex-wrap items-center justify-center gap-1">
+                          {peminjaman.status === "pending" &&
+                            (peminjaman.can_process ? (
+                              <>
+                                <ActionIconButton
+                                  symbol="✓"
+                                  label="Setujui"
+                                  tone="success"
+                                  onClick={() => setApproveTarget(peminjaman)}
+                                />
+                                <ActionIconButton
+                                  symbol="✎"
+                                  label="Revisi"
+                                  onClick={() => setRevisiTarget(peminjaman)}
+                                />
+                                <ActionIconButton
+                                  symbol="✕"
+                                  label="Tolak"
+                                  tone="danger"
+                                  onClick={() => setTolakTarget(peminjaman)}
+                                />
+                              </>
+                            ) : (
+                              <span
+                                className="text-xs text-(--md-sys-color-on-surface-variant) opacity-60"
+                                title="Di luar plug ampuan Anda"
+                              >
+                                Menunggu persetujuan dosen
+                              </span>
+                            ))}
+                          {sedangBerjalan &&
+                            (peminjaman.can_process ? (
+                              <ActionIconButton
+                                symbol="↩"
+                                label="Konfirmasi Pengembalian"
+                                onClick={() => setKembalikanTarget(peminjaman)}
+                              />
+                            ) : (
+                              <span
+                                className="text-xs text-(--md-sys-color-on-surface-variant) opacity-60"
+                                title="Di luar plug ampuan Anda"
+                              >
+                                Menunggu dosen
+                              </span>
+                            ))}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </Card>
+      </div>
+
+      <MobileSortBar
+        options={[
+          { value: "created_at", label: "Diajukan" },
+          { value: "nama", label: "Peminjam" },
+          { value: "keperluan", label: "Keperluan" },
+          { value: "status", label: "Status" },
+        ]}
+        sorts={sorts}
+        onSort={toggleSort}
+        onReset={resetSort}
+      />
+
+      <MobileCardList>
+        {isLoading ? (
+          <MobileEmpty>Memuat...</MobileEmpty>
+        ) : peminjamanList.length === 0 ? (
+          <MobileEmpty>
+            {hasActiveFilter
+              ? "Tidak ada peminjaman yang cocok dengan filter."
+              : "Belum ada pengajuan peminjaman."}
+          </MobileEmpty>
+        ) : (
+          peminjamanList.map((peminjaman) => {
+            const sedangBerjalan =
+              peminjaman.status === "disetujui" &&
+              peminjaman.returned_at === null;
+
+            return (
+              <MobileCard key={peminjaman.id}>
+                <MobileField label="Diajukan">
+                  <span className="text-(--md-sys-color-on-surface-variant)">
+                    {formatWaktu(peminjaman.dibuat_pada)}
+                  </span>
+                </MobileField>
+                <MobileField label="Peminjam">
+                  <span className="block">{peminjaman.nama}</span>
+                  {peminjaman.keperluan === "penyewaan_komersil" ? (
+                    <span className="block text-xs font-normal text-(--md-sys-color-on-surface-variant)">
+                      {peminjaman.no_hp ?? "-"}
+                      {peminjaman.institusi && ` · ${peminjaman.institusi}`}
+                    </span>
+                  ) : (
+                    <span className="block font-mono text-xs font-normal text-(--md-sys-color-on-surface-variant)">
+                      {peminjaman.nim}
+                    </span>
+                  )}
+                </MobileField>
+                <MobileField label="Keperluan">
+                  <span className="block">{peminjaman.keperluan_label}</span>
+                  {peminjaman.praktikum_slug &&
+                    praktikumLabels[peminjaman.praktikum_slug] && (
+                      <span className="block text-xs font-normal text-(--md-sys-color-on-surface-variant)">
+                        {praktikumLabels[peminjaman.praktikum_slug]}
+                      </span>
+                    )}
+                  {peminjaman.keperluan === "penyewaan_komersil" &&
+                    peminjaman.tanggal_pinjam &&
+                    peminjaman.tanggal_kembali && (
+                      <span className="block text-xs font-normal text-(--md-sys-color-on-surface-variant)">
+                        {peminjaman.tanggal_pinjam} →{" "}
+                        {peminjaman.tanggal_kembali}
+                      </span>
+                    )}
+                </MobileField>
+                <MobileField label="Alat">
+                  <span className="block text-left">
+                    {peminjaman.items.map((item) => (
+                      <span
+                        key={item.id}
+                        className="block text-(--md-sys-color-on-surface-variant)"
+                      >
+                        <span className="font-mono text-xs">
+                          {item.inventaris}
+                        </span>{" "}
+                        {item.nama_alat ?? "-"} ×{item.jumlah}
+                      </span>
+                    ))}
+                  </span>
+                </MobileField>
+                <MobileField label="Status">
+                  <span className="block">
+                    <Badge tone={STATUS_TONES[peminjaman.status]}>
+                      {STATUS_LABELS[peminjaman.status]}
+                    </Badge>
+                  </span>
+                  {peminjaman.status === "disetujui" && (
+                    <span className="mt-1 block text-xs font-normal text-(--md-sys-color-on-surface-variant)">
+                      {peminjaman.returned_at
+                        ? `Dikembalikan ${formatWaktu(peminjaman.returned_at)}`
+                        : `Disetujui ${peminjaman.approved_by ?? "-"} — sedang dipinjam`}
+                    </span>
+                  )}
+                  {peminjaman.status === "ditolak" && peminjaman.catatan && (
+                    <span className="mt-1 block text-xs font-normal text-red-500">
+                      {peminjaman.catatan}
+                    </span>
+                  )}
+                </MobileField>
+                <MobileActions>
+                  {peminjaman.status === "pending" &&
+                    (peminjaman.can_process ? (
+                      <>
+                        <ActionIconButton
+                          symbol="✓"
+                          label="Setujui"
+                          tone="success"
+                          onClick={() => setApproveTarget(peminjaman)}
+                        />
+                        <ActionIconButton
+                          symbol="✎"
+                          label="Revisi"
+                          onClick={() => setRevisiTarget(peminjaman)}
+                        />
+                        <ActionIconButton
+                          symbol="✕"
+                          label="Tolak"
+                          tone="danger"
+                          onClick={() => setTolakTarget(peminjaman)}
+                        />
+                      </>
+                    ) : (
+                      <span
+                        className="text-xs text-(--md-sys-color-on-surface-variant) opacity-60"
+                        title="Di luar plug ampuan Anda"
+                      >
+                        Menunggu persetujuan dosen
+                      </span>
+                    ))}
+                  {sedangBerjalan &&
+                    (peminjaman.can_process ? (
+                      <ActionIconButton
+                        symbol="↩"
+                        label="Konfirmasi Pengembalian"
+                        onClick={() => setKembalikanTarget(peminjaman)}
+                      />
+                    ) : (
+                      <span
+                        className="text-xs text-(--md-sys-color-on-surface-variant) opacity-60"
+                        title="Di luar plug ampuan Anda"
+                      >
+                        Menunggu dosen
+                      </span>
+                    ))}
+                </MobileActions>
+              </MobileCard>
+            );
+          })
+        )}
+      </MobileCardList>
 
       {meta && (
-        <div className="flex items-center justify-between text-sm text-(--md-sys-color-on-surface-variant)">
+        <div className="flex flex-col gap-2 text-sm text-(--md-sys-color-on-surface-variant) sm:flex-row sm:items-center sm:justify-between">
           <span>
             Menampilkan {peminjamanList.length} dari {meta.total} peminjaman
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
             <Button
               variant="outlined"
               size="sm"

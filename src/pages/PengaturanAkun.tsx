@@ -24,7 +24,7 @@ export default function PengaturanAkun() {
         <p className="text-xs font-bold text-(--md-sys-color-on-surface)">
           Informasi Akun
         </p>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <InfoItem label="Nama" value={user?.nama} />
           <InfoItem label="Surel" value={user?.surel ?? "-"} />
           <InfoItem label="Role" value={user?.role} />
@@ -128,7 +128,7 @@ function HurufMutuCard() {
         </p>
       ) : (
         <div className="space-y-2">
-          <div className="grid grid-cols-[1fr_1fr_auto] gap-2 text-[11px] font-semibold text-(--md-sys-color-on-surface-variant)">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 text-[11px] font-semibold text-(--md-sys-color-on-surface-variant)">
             <span>Nilai minimum</span>
             <span>Huruf</span>
             <span />
@@ -136,7 +136,7 @@ function HurufMutuCard() {
           {daftar.map((item, index) => (
             <div
               key={index}
-              className="grid grid-cols-[1fr_1fr_auto] items-center gap-2"
+              className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2"
             >
               <Input
                 type="number"
@@ -187,6 +187,7 @@ function HurufMutuCard() {
             onClick={() =>
               setDaftar((current) => [...current, { min: "", huruf: "" }])
             }
+            className="w-full sm:w-auto"
           >
             + Tambah Ambang
           </Button>
@@ -201,7 +202,12 @@ function HurufMutuCard() {
       )}
 
       <div>
-        <Button variant="filled" onClick={simpan} disabled={isSaving || isLoading}>
+        <Button
+          variant="filled"
+          onClick={simpan}
+          disabled={isSaving || isLoading}
+          className="w-full sm:w-auto"
+        >
           {isSaving ? "Menyimpan..." : "Simpan Huruf Mutu"}
         </Button>
       </div>
@@ -215,7 +221,7 @@ function InfoItem({ label, value }: { label: string; value?: string }) {
       <p className="text-[10px] font-semibold uppercase tracking-wider text-(--md-sys-color-on-surface-variant)">
         {label}
       </p>
-      <p className="text-xs font-medium text-(--md-sys-color-on-surface)">
+      <p className="break-words text-xs font-medium text-(--md-sys-color-on-surface)">
         {value ?? "-"}
       </p>
     </div>
@@ -311,7 +317,12 @@ function UbahPasswordCard() {
         )}
 
         <div>
-          <Button type="submit" variant="filled" disabled={isSaving}>
+          <Button
+            type="submit"
+            variant="filled"
+            disabled={isSaving}
+            className="w-full sm:w-auto"
+          >
             {isSaving ? "Menyimpan..." : "Simpan Password Baru"}
           </Button>
         </div>

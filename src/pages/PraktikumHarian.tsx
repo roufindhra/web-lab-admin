@@ -12,6 +12,12 @@ import { useAdminAuth } from '@/contexts/AdminAuthContext'
 import { usePraktikumOutlet } from '@/hooks/usePraktikumOutlet'
 import { Button } from '@/components/ui/Buttons'
 import { Card } from '@/components/ui/Card'
+import {
+  MobileCard,
+  MobileCardList,
+  MobileField,
+} from '@/components/ui/MobileCardList'
+import { MobileSortBar } from '@/components/ui/MobileSortBar'
 import { SortSummary } from '@/components/ui/SortSummary'
 import { SortableTh } from '@/components/ui/SortableTh'
 import { useTableSort } from '@/hooks/useTableSort'
@@ -135,7 +141,7 @@ export default function PraktikumHarian() {
             {praktikum.plugs.map((jadwal) => (
               <Card key={jadwal.id} variant="outlined" className="p-0 overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-3 p-4">
-                  <div>
+                  <div className="min-w-0">
                     <span className="font-semibold text-(--md-sys-color-on-surface)">
                       {jadwal.plug}
                     </span>
@@ -144,7 +150,7 @@ export default function PraktikumHarian() {
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end">
                     <Button
                       variant="outlined"
                       size="sm"
@@ -204,7 +210,8 @@ export default function PraktikumHarian() {
                             ),
                           }}
                         />
-                        <Card variant="outlined" className="p-0 overflow-x-auto">
+                        <div className="hidden md:block">
+                          <Card variant="outlined" className="p-0 overflow-x-auto">
                           <table className="w-full text-left text-sm">
                             <thead className="border-b border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container) text-xs uppercase text-(--md-sys-color-on-surface-variant)">
                               <tr>
@@ -261,7 +268,44 @@ export default function PraktikumHarian() {
                               ))}
                             </tbody>
                           </table>
-                        </Card>
+                          </Card>
+                        </div>
+
+                        <MobileSortBar
+                          options={[
+                            { value: 'kelompok', label: 'Kelompok' },
+                            { value: 'nim', label: 'NIM' },
+                            { value: 'nama', label: 'Nama' },
+                            ...pertemuan.map((p) => ({
+                              value: `skor:${p.id}`,
+                              label: `M${p.nomor}`,
+                            })),
+                          ]}
+                          sorts={sorts}
+                          onSort={toggleSort}
+                          onReset={resetSort}
+                        />
+
+                        <MobileCardList>
+                          {sortedMahasiswa.map((m) => (
+                            <MobileCard key={m.id}>
+                              <MobileField label="Nama">{m.nama}</MobileField>
+                              <MobileField label="NIM">
+                                <span className="font-mono text-(--md-sys-color-on-surface-variant)">
+                                  {m.nim}
+                                </span>
+                              </MobileField>
+                              <MobileField label="Kelompok">
+                                {m.kelompok?.trim() || '-'}
+                              </MobileField>
+                              {pertemuan.map((p) => (
+                                <MobileField key={p.id} label={`M:${p.nomor}`}>
+                                  {m.skor?.[String(p.id)] ?? '-'}
+                                </MobileField>
+                              ))}
+                            </MobileCard>
+                          ))}
+                        </MobileCardList>
                       </div>
                     )}
                   </div>

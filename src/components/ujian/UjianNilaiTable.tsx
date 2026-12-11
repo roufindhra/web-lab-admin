@@ -294,7 +294,7 @@ export function UjianNilaiTable({
           value={search}
           onChange={(event) => cari(event.target.value)}
           placeholder="Cari nama, NIM, kelompok, plug, atau nilai..."
-          containerClassName="w-80"
+          containerClassName="w-full sm:w-80"
         />
       </div>
 
@@ -443,7 +443,7 @@ function SectionTable({
           collisionDetection={closestCenter}
           onDragEnd={handleDragEnd}
         >
-          <table className="min-w-full border-separate border-spacing-0 text-left text-sm">
+          <table className="w-max min-w-full border-separate border-spacing-0 text-left text-sm">
             <thead className="text-xs uppercase text-(--md-sys-color-on-surface-variant)">
               <tr>
                 {entitas.map((item, index) => (

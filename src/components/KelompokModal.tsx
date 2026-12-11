@@ -101,16 +101,16 @@ function SortableStudentCard({
       {...attributes}
       {...listeners}
       className={cn(
-        "flex cursor-grab touch-none items-center justify-between gap-2 rounded-(--md-sys-shape-corner-medium) border border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface) px-3 py-1.5 text-sm active:cursor-grabbing",
+        "flex min-w-0 cursor-grab touch-none items-center justify-between gap-2 rounded-(--md-sys-shape-corner-medium) border border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface) px-3 py-1.5 text-sm active:cursor-grabbing",
         isDragging && "z-10 opacity-70 shadow-lg",
       )}
     >
-      <span className="min-w-0">
-        <span className="mr-2 font-mono text-xs text-(--md-sys-color-on-surface-variant)">
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <span className="shrink-0 font-mono text-xs text-(--md-sys-color-on-surface-variant)">
           {student.nim}
         </span>
-        <span className="truncate font-medium">{student.nama}</span>
-      </span>
+        <span className="min-w-0 truncate font-medium">{student.nama}</span>
+      </div>
       <span
         className="shrink-0 text-xs text-(--md-sys-color-on-surface-variant) opacity-60"
         aria-hidden="true"
@@ -139,7 +139,7 @@ function GroupSection({
     <div
       ref={setNodeRef}
       className={cn(
-        "rounded-(--md-sys-shape-corner-medium) border border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-low) p-2",
+        "min-w-0 overflow-hidden rounded-(--md-sys-shape-corner-medium) border border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-low) p-2",
         isOver && "border-(--md-sys-color-primary) bg-(--md-sys-color-surface-container-high)",
       )}
     >
@@ -467,7 +467,7 @@ export default function KelompokModal({
             onDragEnd={handleDragEnd}
             collisionDetection={closestCorners}
           >
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
               {groupKeys.map((group) => (
                 <GroupSection
                   key={group}

@@ -339,7 +339,7 @@ export default function KembalikanModal({
                           {entry.catatan.map((catatan, catatanIndex) => (
                             <div
                               key={catatanIndex}
-                              className="flex w-full items-center gap-2"
+                              className="flex w-full flex-wrap items-center gap-2"
                             >
                               <Input
                                 value={catatan.komponen}
@@ -446,7 +446,7 @@ export default function KembalikanModal({
 
         {error && <p className="text-xs text-red-600">{error}</p>}
 
-        <div className="flex justify-end gap-2 border-t border-(--md-sys-color-outline-variant) pt-3">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-(--md-sys-color-outline-variant) pt-3">
           <Button
             type="button"
             variant="outlined"

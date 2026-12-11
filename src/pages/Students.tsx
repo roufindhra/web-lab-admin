@@ -19,6 +19,14 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { SortSummary } from "@/components/ui/SortSummary";
 import { SortableTh } from "@/components/ui/SortableTh";
+import {
+  MobileActions,
+  MobileCard,
+  MobileCardList,
+  MobileEmpty,
+  MobileField,
+} from "@/components/ui/MobileCardList";
+import { MobileSortBar } from "@/components/ui/MobileSortBar";
 import { useTableSort } from "@/hooks/useTableSort";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { useLocation } from "react-router-dom";
@@ -102,7 +110,9 @@ export default function Students() {
           },
         },
         {
-          element: "#edit-praktikan",
+          element: window.matchMedia("(max-width: 767px)").matches
+          ? "#edit-praktikan-mobile"
+          : "#edit-praktikan",
           popover: {
             title: "Edit Praktikum yang Diikuti Praktikan",
             description:
@@ -401,15 +411,16 @@ export default function Students() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold text-(--md-sys-color-on-surface)">
+      <h1 className="break-words text-2xl font-bold text-(--md-sys-color-on-surface)">
         Daftar Mahasiswa
       </h1>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <Button
           id="import-csv"
           variant="filled"
           onClick={openUploadModal}
+          className="w-full sm:w-auto"
         >
           Import CSV
         </Button>
@@ -418,7 +429,7 @@ export default function Students() {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Cari nama atau NIM..."
-          containerClassName="w-64"
+          containerClassName="w-full sm:w-64"
         />
         <Input
           type="number"
@@ -428,7 +439,7 @@ export default function Students() {
             setAngkatan(event.target.value);
           }}
           placeholder="Angkatan"
-          containerClassName="w-32"
+          containerClassName="w-full sm:w-32"
         />
         <Select
           value={statusFilter}
@@ -441,7 +452,7 @@ export default function Students() {
             { value: "inactive", label: "Nonaktif" },
             { value: "all", label: "Semua" },
           ]}
-          containerClassName="w-36"
+          containerClassName="w-full sm:w-36"
         />
         {hasActiveFilter && (
           <Button
@@ -465,8 +476,9 @@ export default function Students() {
         onReset={resetSort}
       />
 
-      <Card variant="outlined" className="p-0 overflow-x-auto">
-        <table className="w-full text-left text-sm">
+      <div className="hidden md:block">
+        <Card variant="outlined" className="p-0 overflow-x-auto">
+          <table className="w-full text-left text-sm">
           <thead className="border-b border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-low) text-xs uppercase text-(--md-sys-color-on-surface-variant)">
             <tr>
               <SortableTh
@@ -571,14 +583,80 @@ export default function Students() {
             )}
           </tbody>
         </table>
-      </Card>
+        </Card>
+      </div>
+
+      <MobileSortBar
+        options={[
+          { value: "nim", label: "NIM" },
+          { value: "nama", label: "Nama" },
+          { value: "angkatan", label: "Angkatan" },
+          { value: "surel", label: "Email" },
+          { value: "is_active_user", label: "Status" },
+        ]}
+        sorts={sorts}
+        onSort={toggleSort}
+        onReset={resetSort}
+      />
+
+      <MobileCardList>
+        {isLoading ? (
+          <MobileEmpty>Memuat...</MobileEmpty>
+        ) : students.length === 0 ? (
+          <MobileEmpty>
+            {hasActiveFilter
+              ? "Tidak ada mahasiswa yang cocok dengan filter."
+              : "Belum ada data mahasiswa."}
+          </MobileEmpty>
+        ) : (
+          students.map((student, index) => (
+            <MobileCard key={student.id}>
+              <div className="font-semibold break-words text-(--md-sys-color-on-surface)">
+                {student.nama}
+              </div>
+              <div className="mt-1">
+                <MobileField label="NIM">
+                  <span className="font-mono">{student.nim}</span>
+                </MobileField>
+                <MobileField label="Angkatan">{student.angkatan}</MobileField>
+                <MobileField label="Email">
+                  {student.surel ?? "-"}
+                </MobileField>
+                <MobileField label="Status">
+                  <Badge tone={student.is_active_user ? "success" : "neutral"}>
+                    {student.is_active_user ? "Aktif" : "Nonaktif"}
+                  </Badge>
+                </MobileField>
+                <MobileField label="Praktikum">
+                  {student.praktikum?.length ?? 0} praktikum
+                </MobileField>
+              </div>
+              <MobileActions>
+                <ActionIconButton
+                  id={index === 0 ? "edit-praktikan-mobile" : undefined}
+                  symbol="✎"
+                  label="Edit"
+                  onClick={() => openEditModal(student)}
+                />
+                {isDosen && (
+                  <ActionIconButton
+                    symbol={<UserRound size={16} strokeWidth={2} />}
+                    label="Status"
+                    onClick={() => openStatusModal(student)}
+                  />
+                )}
+              </MobileActions>
+            </MobileCard>
+          ))
+        )}
+      </MobileCardList>
 
       {meta && (
-        <div className="flex items-center justify-between text-sm text-(--md-sys-color-on-surface-variant)">
+        <div className="flex flex-col gap-2 text-sm text-(--md-sys-color-on-surface-variant) sm:flex-row sm:items-center sm:justify-between">
           <span>
             Menampilkan {students.length} dari {meta.total} mahasiswa
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="outlined"
               size="sm"
@@ -587,7 +665,7 @@ export default function Students() {
             >
               Sebelumnya
             </Button>
-            <span>
+            <span className="whitespace-nowrap">
               Halaman {meta.current_page} / {meta.last_page}
             </span>
             <Button
