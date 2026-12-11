@@ -36,6 +36,11 @@ export interface AturanWaktu {
   nilai: number;
 }
 
+export interface OpsiKomponen {
+  label: string;
+  nilai: number;
+}
+
 export interface UjianKomponen {
   id: string;
   key: string;
@@ -45,7 +50,7 @@ export interface UjianKomponen {
   bobot: number;
   min: number | null;
   max: number | null;
-  opsi: string[];
+  opsi: OpsiKomponen[];
   /** Aturan skor timer: salah satu sumbu waktu, satunya nilai 0-100. */
   aturanWaktu: AturanWaktu[];
   /** Label ujung slider kiri/kanan untuk komponen rentang. */
@@ -56,7 +61,45 @@ export interface UjianKomponen {
   deskripsi: string;
 }
 
-export const TIPE_BERBOBOT: KomponenTipe[] = ["angka", "timer", "rentang"];
+export const TIPE_BERBOBOT: KomponenTipe[] = [
+  "angka",
+  "timer",
+  "rentang",
+  "checkbox",
+  "pilihan",
+];
+
+/**
+ * Normalisasi opsi pilihan. Data lama hanya menyimpan label (string[]),
+ * sehingga diberikan nilai 0 sampai admin mengaturnya.
+ */
+export function normalisasiOpsi(opsi: unknown): OpsiKomponen[] {
+  if (!Array.isArray(opsi)) return [];
+
+  return opsi
+    .map((item): OpsiKomponen | null => {
+      if (typeof item === "string") {
+        const label = item.trim();
+        return label === "" ? null : { label, nilai: 0 };
+      }
+
+      if (item && typeof item === "object") {
+        const data = item as { label?: unknown; nilai?: unknown };
+        const label = String(data.label ?? "").trim();
+        const nilai = Number(data.nilai);
+
+        return label === ""
+          ? null
+          : {
+              label,
+              nilai: Number.isFinite(nilai) ? clamp(nilai, 0, 100) : 0,
+            };
+      }
+
+      return null;
+    })
+    .filter((item): item is OpsiKomponen => item !== null);
+}
 
 export interface UjianLogika {
   normalisasi: NormalisasiMode;
@@ -188,7 +231,7 @@ export function buatKomponen(
     bobot: berbobot ? (input.bobot ?? 0) : 0,
     min: tipe === "angka" || tipe === "rentang" ? 0 : null,
     max: tipe === "angka" || tipe === "rentang" ? 100 : null,
-    opsi: tipe === "pilihan" ? (input.opsi ?? []) : [],
+    opsi: tipe === "pilihan" ? normalisasiOpsi(input.opsi) : [],
     aturanWaktu: tipe === "timer" ? (input.aturanWaktu ?? []) : [],
     labelMin: tipe === "rentang" ? (input.labelMin ?? "") : "",
     labelMax: tipe === "rentang" ? (input.labelMax ?? "") : "",
@@ -369,6 +412,16 @@ function skorKomponen(
       const rentang = parseRentang(String(value));
       return rentang ? (rentang.min + rentang.max) / 2 : null;
     }
+    case "checkbox": {
+      if (typeof value !== "boolean") return null;
+      return value ? 100 : 0;
+    }
+    case "pilihan": {
+      const opsi = komponen.opsi.find(
+        (item) => item.label === String(value),
+      );
+      return opsi ? clamp(opsi.nilai, 0, 100) : null;
+    }
     default:
       return null;
   }
@@ -405,7 +458,7 @@ export function nilaiValid(
     case "rentang":
       return parseRentang(String(value)) !== null;
     case "pilihan":
-      return komponen.opsi.includes(String(value));
+      return komponen.opsi.some((item) => item.label === String(value));
     case "teks":
       return true;
     default:
@@ -445,7 +498,7 @@ export function hitungNilai(
 
   for (const item of komponen) {
     const mentah = data[item.key];
-    if (mentah === undefined || mentah === "" || typeof mentah === "boolean") {
+    if (mentah === undefined || mentah === "") {
       continue;
     }
 
@@ -687,7 +740,7 @@ export function instansiasiKomponen(komponen: UjianKomponen[]): UjianKomponen[] 
     ...item,
     id: uid("komponen"),
     cakupan: item.cakupan ?? "individu",
-    opsi: [...(item.opsi ?? [])],
+    opsi: (item.opsi ?? []).map((opsi) => ({ ...opsi })),
     aturanWaktu: (item.aturanWaktu ?? []).map((aturan) => ({ ...aturan })),
   }));
 }
@@ -780,7 +833,7 @@ function normalisasiKomponen(item: UjianKomponen): UjianKomponen {
     ...item,
     tipe,
     cakupan: item.cakupan ?? "individu",
-    opsi: Array.isArray(item.opsi) ? item.opsi : [],
+    opsi: tipe === "pilihan" ? normalisasiOpsi(item.opsi) : [],
     aturanWaktu: Array.isArray(item.aturanWaktu)
       ? item.aturanWaktu
           .filter(

@@ -18,6 +18,7 @@ import {
   type CakupanPenilaian,
   type KategoriResmi,
   type KomponenTipe,
+  type OpsiKomponen,
   type TipeUjian,
   type UjianKomponen,
 } from "@/utils/ujian";
@@ -42,8 +43,10 @@ interface BarisAturan {
   nilai: string;
 }
 
-const TEXTAREA_CLASS =
-  "w-full rounded-(--md-sys-shape-corner-medium) border border-(--md-sys-color-outline) bg-(--md-sys-color-surface) px-3.5 py-2 text-sm text-(--md-sys-color-on-surface) transition-all focus:border-(--md-sys-color-primary) focus:outline-none focus:ring-1 focus:ring-(--md-sys-color-primary)";
+interface BarisOpsi {
+  label: string;
+  nilai: string;
+}
 
 const ATURAN_CONTOH: BarisAturan[] = [
   { waktu: "2:00", nilai: "100" },
@@ -68,7 +71,12 @@ export function KomponenEditorDialog({
   const [kategoriResmi, setKategoriResmi] = useState<KategoriResmi | null>(
     komponen ? komponen.kategoriResmi : saranKategori(tipeUjian),
   );
-  const [opsiText, setOpsiText] = useState((komponen?.opsi ?? []).join("\n"));
+  const [opsi, setOpsi] = useState<BarisOpsi[]>(
+    (komponen?.opsi ?? []).map((item) => ({
+      label: item.label,
+      nilai: String(item.nilai),
+    })),
+  );
   const [labelMin, setLabelMin] = useState(komponen?.labelMin ?? "");
   const [labelMax, setLabelMax] = useState(komponen?.labelMax ?? "");
   const [aturan, setAturan] = useState<BarisAturan[]>(
@@ -94,6 +102,24 @@ export function KomponenEditorDialog({
     if (berikut === "timer" && aturan.length === 0) {
       setAturan(ATURAN_CONTOH.map((item) => ({ ...item })));
     }
+
+    if (berikut === "pilihan" && opsi.length === 0) {
+      setOpsi([{ label: "", nilai: "" }]);
+    }
+  };
+
+  const ubahOpsi = (index: number, patch: Partial<BarisOpsi>) => {
+    setOpsi((current) =>
+      current.map((item, i) => (i === index ? { ...item, ...patch } : item)),
+    );
+  };
+
+  const tambahOpsi = () => {
+    setOpsi((current) => [...current, { label: "", nilai: "" }]);
+  };
+
+  const hapusOpsi = (index: number) => {
+    setOpsi((current) => current.filter((_, i) => i !== index));
   };
 
   const ubahAturan = (index: number, patch: Partial<BarisAturan>) => {
@@ -123,14 +149,42 @@ export function KomponenEditorDialog({
       return;
     }
 
-    const opsi = opsiText
-      .split("\n")
-      .map((item) => item.trim())
-      .filter((item) => item !== "");
+    const opsiBaru: OpsiKomponen[] = [];
 
-    if (isPilihan && opsi.length === 0) {
-      setError("Tambahkan minimal satu opsi pilihan.");
-      return;
+    if (isPilihan) {
+      const diisi = opsi.filter(
+        (item) => item.label.trim() !== "" || item.nilai.trim() !== "",
+      );
+
+      if (diisi.length === 0) {
+        setError("Tambahkan minimal satu opsi pilihan.");
+        return;
+      }
+
+      const labelTerpakai = new Set<string>();
+
+      for (const item of diisi) {
+        const labelOpsi = item.label.trim();
+        const nilaiOpsi = Number(item.nilai);
+
+        if (labelOpsi === "") {
+          setError("Label opsi wajib diisi.");
+          return;
+        }
+
+        if (!Number.isFinite(nilaiOpsi) || nilaiOpsi < 0 || nilaiOpsi > 100) {
+          setError(`Nilai opsi "${labelOpsi}" harus 0–100.`);
+          return;
+        }
+
+        if (labelTerpakai.has(labelOpsi)) {
+          setError(`Label opsi "${labelOpsi}" muncul lebih dari sekali.`);
+          return;
+        }
+
+        labelTerpakai.add(labelOpsi);
+        opsiBaru.push({ label: labelOpsi, nilai: nilaiOpsi });
+      }
     }
 
     let aturanWaktu: AturanWaktu[] = [];
@@ -184,7 +238,7 @@ export function KomponenEditorDialog({
       bobot: berbobot ? bobotAngka : 0,
       min: isAngka || isRentang ? 0 : null,
       max: isAngka || isRentang ? 100 : null,
-      opsi: isPilihan ? opsi : [],
+      opsi: isPilihan ? opsiBaru : [],
       aturanWaktu,
       labelMin: isRentang ? labelMin.trim() : "",
       labelMax: isRentang ? labelMax.trim() : "",
@@ -355,17 +409,64 @@ export function KomponenEditorDialog({
         )}
 
         {isPilihan && (
-          <div className="space-y-1">
-            <label className="block text-xs font-semibold text-(--md-sys-color-on-surface)">
-              Opsi Pilihan (satu per baris)
-            </label>
-            <textarea
-              value={opsiText}
-              onChange={(event) => setOpsiText(event.target.value)}
-              rows={4}
-              placeholder={"Baik\nCukup\nKurang"}
-              className={TEXTAREA_CLASS}
-            />
+          <div className="space-y-2 rounded-lg border border-(--md-sys-color-outline-variant) p-3">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <p className="text-xs font-semibold text-(--md-sys-color-on-surface)">
+                  Opsi Pilihan
+                </p>
+                <p className="text-[11px] text-(--md-sys-color-on-surface-variant)">
+                  Setiap opsi punya nilai 0–100 yang ikut dihitung ke nilai
+                  akhir.
+                </p>
+              </div>
+              <Button variant="outlined" size="sm" onClick={tambahOpsi}>
+                + Opsi
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-[1fr_6rem_auto] gap-2 text-[11px] font-semibold text-(--md-sys-color-on-surface-variant)">
+              <span>Pilihan</span>
+              <span>Nilai (0–100)</span>
+              <span />
+            </div>
+
+            {opsi.map((item, index) => (
+              <div
+                key={index}
+                className="grid grid-cols-[1fr_6rem_auto] items-center gap-2"
+              >
+                <Input
+                  value={item.label}
+                  onChange={(event) =>
+                    ubahOpsi(index, { label: event.target.value })
+                  }
+                  placeholder={`Pilihan ${index + 1}`}
+                />
+                <Input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={item.nilai}
+                  onChange={(event) =>
+                    ubahOpsi(index, { nilai: event.target.value })
+                  }
+                  placeholder="100"
+                />
+                <ActionIconButton
+                  symbol="×"
+                  label={`Hapus opsi ${index + 1}`}
+                  tone="danger"
+                  onClick={() => hapusOpsi(index)}
+                />
+              </div>
+            ))}
+
+            {opsi.length === 0 && (
+              <p className="text-xs text-(--md-sys-color-on-surface-variant)">
+                Belum ada opsi. Klik “+ Opsi”.
+              </p>
+            )}
           </div>
         )}
 
@@ -383,8 +484,8 @@ export function KomponenEditorDialog({
         />
 
         <p className="text-xs text-(--md-sys-color-on-surface-variant)">
-          Kolom angka, timer, dan slider dihitung ke nilai akhir. Kolom teks,
-          pilihan, dan centang hanya tersimpan sebagai catatan. Nilai
+          Kolom angka, timer, slider, pilihan, dan centang dihitung ke nilai
+          akhir. Kolom teks hanya tersimpan sebagai catatan. Nilai
           kelompok/plug otomatis diwarisi ke semua anggotanya.
         </p>
 

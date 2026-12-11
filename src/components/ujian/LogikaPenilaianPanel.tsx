@@ -52,8 +52,8 @@ export function LogikaPenilaianPanel({
           Logika Penilaian
         </h2>
         <p className="text-xs text-(--md-sys-color-on-surface-variant)">
-          Nilai akhir dihitung dari rata-rata berbobot kolom angka, timer, dan
-          slider.
+          Nilai akhir dihitung dari rata-rata berbobot kolom angka, timer,
+          slider, pilihan, dan centang. Kolom teks tidak dihitung.
         </p>
       </div>
 
