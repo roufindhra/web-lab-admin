@@ -1,7 +1,7 @@
 # Lab SGG Admin — Panel Admin Laboratorium
 
 **Proyek:** Lab SGG Admin
-**Versi:** 2.1.0
+**Versi:** 2.2.0
 
 Panel administrasi untuk Laboratorium Survei Geodesi dan Geometri UPN "Veteran" Yogyakarta. Aplikasi ini dipakai dosen dan asisten untuk mengelola praktikum, kurikulum, penilaian, inventaris alat, peminjaman, dan harga sewa.
 
