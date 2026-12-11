@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useNavigate, useParams } from 'react-router-dom'
 import { praktikumService, ApiError, type Praktikum } from '@/services'
-import { EksporNilaiButton } from '@/components/ujian/EksporNilaiButton'
-import { EksporKampusButton } from '@/components/ujian/EksporKampusButton'
+import { EksporActions } from '@/components/ujian/EksporActions'
 import { useAdminAuth } from '@/contexts/AdminAuthContext'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Buttons'
@@ -93,17 +92,11 @@ function Layout({ slug }: { slug?: string }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {isDosen && (
-            <Button
-              variant="text"
-              size="sm"
-              onClick={() => navigate(`/praktikum/${praktikum.slug}/ekspor-kampus`)}
-            >
-              Pengaturan Ekspor
-            </Button>
-          )}
-          <EksporNilaiButton praktikum={praktikum} />
-          <EksporKampusButton slug={praktikum.slug} />
+          <EksporActions
+            praktikum={praktikum}
+            canManage={isDosen}
+            onManage={() => navigate(`/praktikum/${praktikum.slug}/ekspor-kampus`)}
+          />
         </div>
       </div>
 

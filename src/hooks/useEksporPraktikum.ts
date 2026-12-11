@@ -1,24 +1,21 @@
 import { useState } from "react";
 import {
+  eksporKampusService,
   praktikumService,
   ujianService,
   type AssignMahasiswa,
   type NilaiMahasiswa,
   type Praktikum,
 } from "@/services";
-import { Button } from "@/components/ui/Buttons";
 import { eksporNilaiPraktikumExcel } from "@/utils/exportNilaiExcel";
 import type { Ujian, UjianNilai } from "@/utils/ujian";
 
-interface EksporNilaiButtonProps {
-  praktikum: Praktikum;
-}
+export function useEksporPraktikum(praktikum: Praktikum) {
+  const [isExportingNilai, setIsExportingNilai] = useState(false);
+  const [isExportingKampus, setIsExportingKampus] = useState(false);
 
-export function EksporNilaiButton({ praktikum }: EksporNilaiButtonProps) {
-  const [isExporting, setIsExporting] = useState(false);
-
-  const handleEkspor = async () => {
-    setIsExporting(true);
+  const eksporNilai = async () => {
+    setIsExportingNilai(true);
 
     try {
       const daftarUjian = await ujianService.list(praktikum.slug);
@@ -92,17 +89,34 @@ export function EksporNilaiButton({ praktikum }: EksporNilaiButtonProps) {
     } catch {
       window.alert("Gagal mengekspor nilai ke Excel. Silakan coba lagi.");
     } finally {
-      setIsExporting(false);
+      setIsExportingNilai(false);
     }
   };
 
-  return (
-    <Button
-      variant="outlined"
-      onClick={() => void handleEkspor()}
-      disabled={isExporting}
-    >
-      {isExporting ? "Menyiapkan Excel..." : "Ekspor Data Mentah"}
-    </Button>
-  );
+  const eksporKampus = async () => {
+    setIsExportingKampus(true);
+
+    try {
+      const hasil = await eksporKampusService.unduh(praktikum.slug);
+      const url = URL.createObjectURL(hasil.blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = hasil.filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      // Error sudah ditampilkan otomatis di modal global.
+    } finally {
+      setIsExportingKampus(false);
+    }
+  };
+
+  return {
+    eksporNilai,
+    isExportingNilai,
+    eksporKampus,
+    isExportingKampus,
+  };
 }
