@@ -23,6 +23,12 @@ import KurikulumDetail from '@/pages/KurikulumDetail'
 import PengaturanAkun from '@/pages/PengaturanAkun'
 import DashboardAlat from './pages/Alat'
 import AlatInventarisPage from '@/pages/AlatInventaris'
+import KemahKerja from '@/pages/KemahKerja'
+import KemahKerjaDetail from '@/pages/KemahKerjaDetail'
+import KemahKerjaKegiatan from '@/pages/KemahKerjaKegiatan'
+import KemahKerjaKelompok from '@/pages/KemahKerjaKelompok'
+import KemahKerjaPeserta from '@/pages/KemahKerjaPeserta'
+import KemahKerjaPenilaian from '@/pages/KemahKerjaPenilaian'
 
 export default function App() {
   return (
@@ -128,6 +134,15 @@ export default function App() {
                 <PengaturanAkun />
               }
             />
+            <Route path="kemahkerja">
+              <Route index element={<KemahKerja />} />
+              <Route path=":slug" element={<KemahKerjaDetail />}>
+                <Route index element={<KemahKerjaKegiatan />} />
+                <Route path="kelompok" element={<KemahKerjaKelompok />} />
+                <Route path="peserta" element={<KemahKerjaPeserta />} />
+                <Route path="penilaian" element={<KemahKerjaPenilaian />} />
+              </Route>
+            </Route>
           </Route>
         </Routes>
       </ErrorProvider>

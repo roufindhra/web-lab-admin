@@ -12,7 +12,9 @@ interface AdminAuthContextValue {
   isDosen: boolean
   ampuPraktikum: string[]
   ampuPlugs: Record<string, string[]>
+  ampuKemahKerja: string[]
   canAccessPraktikum: (slug: string | undefined) => boolean
+  canAccessKemahKerja: (slug: string | undefined) => boolean
   canAmpuPlug: (slug: string | undefined, plug: string | undefined) => boolean
   alatPermissions: AlatPermission[]
   alatTokenExpiresAt: string | null
@@ -60,10 +62,13 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   const isDosen = user?.role === 'dosen'
   const ampuPraktikum = user?.pengampu_praktikum ?? []
   const ampuPlugs = user?.pengampu_plug ?? {}
+  const ampuKemahKerja = user?.pengampu_kemah_kerja ?? []
   const alatPermissions = (user?.alat_permissions ?? []) as AlatPermission[]
   const alatTokenExpiresAt = user?.alat_token_expires_at ?? null
   const canAccessPraktikum = (slug: string | undefined) =>
     isDosen || (slug !== undefined && ampuPraktikum.includes(slug))
+  const canAccessKemahKerja = (slug: string | undefined) =>
+    isDosen || (slug !== undefined && ampuKemahKerja.includes(slug))
   const canAmpuPlug = (slug: string | undefined, plug: string | undefined) =>
     isDosen ||
     (slug !== undefined && plug !== undefined && (ampuPlugs[slug] ?? []).includes(plug))
@@ -90,7 +95,9 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
         isDosen,
         ampuPraktikum,
         ampuPlugs,
+        ampuKemahKerja,
         canAccessPraktikum,
+        canAccessKemahKerja,
         canAmpuPlug,
         alatPermissions,
         alatTokenExpiresAt,

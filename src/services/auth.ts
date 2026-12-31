@@ -9,6 +9,7 @@ export interface AdminUser {
   role: 'dosen' | 'asisten'
   pengampu_praktikum?: string[]
   pengampu_plug?: Record<string, string[]>
+  pengampu_kemah_kerja?: string[]
   alat_permissions?: string[]
   alat_token_expires_at?: string | null
 }

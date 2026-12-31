@@ -14,6 +14,7 @@ export interface Mahasiswa {
   is_active_user: boolean
   pengampu_praktikum: string[] | null
   pengampu_plug: Record<string, string[]> | null
+  pengampu_kemah_kerja: string[] | null
   role: 'asisten' | 'mahasiswa'
 }
 
@@ -133,6 +134,7 @@ export const mahasiswaService = {
       is_active_asisten: boolean
       pengampu_praktikum: string[]
       pengampu_plug: Record<string, string[]>
+      pengampu_kemah_kerja?: string[]
     },
   ): Promise<Mahasiswa> {
     return api<Mahasiswa>(`/api/admin/mahasiswa/${id}/asisten`, {
