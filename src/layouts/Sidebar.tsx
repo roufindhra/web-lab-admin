@@ -16,6 +16,7 @@ const STATIC_MENU_ITEMS = [
   { id: "sidebar-asisten", label: "Asisten", path: "/asisten" },
   { id: "sidebar-dosen", label: "Dosen", path: "/dosen" },
   { id: "sidebar-kurikulum", label: "Kurikulum", path: "/kurikulum" },
+  { id: "sidebar-kemahkerja", label: "Kemah Kerja", path: "/kemahkerja"},
 ];
 
 const ALAT_MENU_ITEMS: MenuItem = {
@@ -31,7 +32,7 @@ const ALAT_MENU_ITEMS: MenuItem = {
 };
 
 export const Sidebar: React.FC<SideBarProps> = ({ isOpen, onClose }) => {
-  const { isDosen } = useAdminAuth();
+  const { isDosen, ampuKemahKerja } = useAdminAuth();
   const { pathname } = useLocation();
   const lastPathname = useRef(pathname);
   const [praktikumMenu, setPraktikumMenu] = useState<MenuItem | null>(null);
@@ -111,7 +112,8 @@ export const Sidebar: React.FC<SideBarProps> = ({ isOpen, onClose }) => {
         (item) =>
           item.path !== "/asisten" &&
           item.path !== "/dosen" &&
-          item.path !== "/kurikulum",
+          item.path !== "/kurikulum" &&
+          (item.path !== "/kemahkerja" || ampuKemahKerja.length > 0),
       );
 
   const alatMenuItems: MenuItem = isDosen

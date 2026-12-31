@@ -2,8 +2,10 @@ import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
+  kemahKerjaService,
   mahasiswaService,
   praktikumService,
+  type KemahKerja,
   type Mahasiswa,
   type MahasiswaListMeta,
   type Praktikum,
@@ -75,10 +77,12 @@ export default function Asisten() {
 
   const [editingStudent, setEditingStudent] = useState<Mahasiswa | null>(null);
   const [praktikumOptions, setPraktikumOptions] = useState<Praktikum[]>([]);
+  const [kemahKerjaOptions, setKemahKerjaOptions] = useState<KemahKerja[]>([]);
   const [isLoadingOptions, setIsLoadingOptions] = useState(false);
   const [editIsAsisten, setEditIsAsisten] = useState(false);
   const [editIsActive, setEditIsActive] = useState(false);
   const [editPlugs, setEditPlugs] = useState<Record<string, string[]>>({});
+  const [editKemahKerja, setEditKemahKerja] = useState<string[]>([]);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
 
@@ -124,10 +128,14 @@ export default function Asisten() {
   useEffect(() => {
     let cancelled = false;
 
-    praktikumService
-      .getAll()
-      .then((options) => {
-        if (!cancelled) setPraktikumOptions(options);
+    Promise.all([
+      praktikumService.getAll(),
+      kemahKerjaService.listKegiatan(),
+    ])
+      .then(([praktikum, kemahKerja]) => {
+        if (cancelled) return;
+        setPraktikumOptions(praktikum);
+        setKemahKerjaOptions(kemahKerja);
       })
       .catch(() => {
         // Error sudah ditampilkan otomatis di modal global.
@@ -208,10 +216,13 @@ export default function Asisten() {
         pengampu.map((slug) => [slug, student.pengampu_plug?.[slug] ?? []]),
       ),
     );
+    setEditKemahKerja(student.pengampu_kemah_kerja ?? []);
 
-    praktikumService
-      .getAll()
-      .then((options) => setPraktikumOptions(options))
+    Promise.all([praktikumService.getAll(), kemahKerjaService.listKegiatan()])
+      .then(([praktikum, kemahKerja]) => {
+        setPraktikumOptions(praktikum);
+        setKemahKerjaOptions(kemahKerja);
+      })
       .catch(() => {
         // Error sudah ditampilkan otomatis di modal global.
       })
@@ -221,7 +232,16 @@ export default function Asisten() {
   const closeEditModal = () => {
     setEditingStudent(null);
     setEditPlugs({});
+    setEditKemahKerja([]);
     setEditError(null);
+  };
+
+  const toggleKemahKerja = (slug: string) => {
+    setEditKemahKerja((current) =>
+      current.includes(slug)
+        ? current.filter((item) => item !== slug)
+        : [...current, slug],
+    );
   };
 
   const togglePengampu = (slug: string) => {
@@ -276,6 +296,7 @@ export default function Asisten() {
         is_active_asisten: editIsActive,
         pengampu_praktikum: Object.keys(plugs),
         pengampu_plug: plugs,
+        pengampu_kemah_kerja: editKemahKerja,
       })
       .then(() => {
         closeEditModal();
@@ -296,6 +317,10 @@ export default function Asisten() {
   const namaPraktikum = (slug: string) =>
     praktikumOptions.find((option) => option.slug === slug)?.label ??
     "Praktikum";
+
+  const namaKemahKerja = (slug: string) =>
+    kemahKerjaOptions.find((option) => option.slug === slug)?.nama ??
+    "Kemah Kerja";
 
   const statusFilters: { value: StatusFilter; label: string }[] = [
     { value: "semua", label: "Semua" },
@@ -423,6 +448,7 @@ export default function Asisten() {
             ) : (
               students.map((student) => {
                 const pengampu = student.pengampu_praktikum ?? [];
+                const pengampuKemah = student.pengampu_kemah_kerja ?? [];
                 return (
                   <tr
                     key={student.id}
@@ -435,7 +461,7 @@ export default function Asisten() {
                       <StatusBadge mahasiswa={student} />
                     </td>
                     <td className="px-4 py-3 text-center">
-                      {pengampu.length === 0 ? (
+                      {pengampu.length === 0 && pengampuKemah.length === 0 ? (
                         <span className="text-(--md-sys-color-on-surface-variant) opacity-50">
                           -
                         </span>
@@ -460,6 +486,15 @@ export default function Asisten() {
                               </li>
                             );
                           })}
+                          {pengampuKemah.map((slug) => (
+                            <li
+                              key={`kemah-${slug}`}
+                              className="text-xs text-(--md-sys-color-on-surface-variant)"
+                            >
+                              {namaKemahKerja(slug)}
+                              <span className="opacity-70"> (Kemah Kerja)</span>
+                            </li>
+                          ))}
                         </ul>
                       )}
                     </td>
@@ -506,6 +541,7 @@ export default function Asisten() {
         ) : (
           students.map((student, index) => {
             const pengampu = student.pengampu_praktikum ?? [];
+            const pengampuKemah = student.pengampu_kemah_kerja ?? [];
             return (
               <MobileCard key={student.id}>
                 <div className="font-semibold break-words text-(--md-sys-color-on-surface)">
@@ -524,7 +560,7 @@ export default function Asisten() {
                       Pengampu
                     </span>
                     <div className="min-w-0 text-right">
-                      {pengampu.length === 0 ? (
+                      {pengampu.length === 0 && pengampuKemah.length === 0 ? (
                         <span className="text-(--md-sys-color-on-surface-variant) opacity-50">
                           -
                         </span>
@@ -549,6 +585,15 @@ export default function Asisten() {
                               </li>
                             );
                           })}
+                          {pengampuKemah.map((slug) => (
+                            <li
+                              key={`kemah-${slug}`}
+                              className="break-words text-xs text-(--md-sys-color-on-surface-variant)"
+                            >
+                              {namaKemahKerja(slug)}
+                              <span className="opacity-70"> (Kemah Kerja)</span>
+                            </li>
+                          ))}
                         </ul>
                       )}
                     </div>
@@ -679,6 +724,40 @@ export default function Asisten() {
                             Jadwal belum tersedia untuk praktikum ini.
                           </p>
                         ))}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            <h3 className="text-sm font-semibold text-(--md-sys-color-on-surface) pt-2">
+              Pengampu Kemah Kerja
+            </h3>
+            {isLoadingOptions ? (
+              <p className="text-xs text-(--md-sys-color-on-surface-variant)">
+                Memuat daftar kegiatan...
+              </p>
+            ) : kemahKerjaOptions.length === 0 ? (
+              <p className="text-xs text-(--md-sys-color-on-surface-variant)">
+                Belum ada kegiatan Kemah Kerja terdaftar.
+              </p>
+            ) : (
+              <ul className="space-y-2">
+                {kemahKerjaOptions.map((option) => {
+                  const checked = editKemahKerja.includes(option.slug);
+                  return (
+                    <li
+                      key={option.id}
+                      className="rounded-(--md-sys-shape-corner-medium) border border-(--md-sys-color-outline-variant) p-3"
+                    >
+                      <Checkbox
+                        label={`${option.nama} (${option.angkatan})`}
+                        checked={checked}
+                        onCheckedChange={() => toggleKemahKerja(option.slug)}
+                      />
+                      <p className="mt-1 pl-6 text-xs text-(--md-sys-color-on-surface-variant)">
+                        {option.desa}
+                      </p>
                     </li>
                   );
                 })}
