@@ -393,8 +393,10 @@ function DaftarTugas({ slug }: { slug?: string }) {
             }
             options={[
               { value: "", label: "Semua plug" },
-              { value: "__semua__", label: "Lintas plug (semua plug)" },
-              ...praktikum.plugs.map((jadwal) => ({
+              ...(isDosen
+                ? [{ value: "__semua__", label: "Lintas plug (semua plug)" }]
+                : []),
+              ...plugsTersedia.map((jadwal) => ({
                 value: jadwal.plug,
                 label: jadwal.plug,
               })),

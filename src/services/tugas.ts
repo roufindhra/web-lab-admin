@@ -21,6 +21,7 @@ export interface ApiTugas {
   tanggal: string | null;
   status: StatusTugas;
   mode_penilaian: ModePenilaianTugas;
+  pakai_bobot_kontribusi: boolean;
   parameter: TugasParameter[];
   created_at: string;
   updated_at: string;
@@ -36,6 +37,7 @@ export interface TugasInput {
   tanggal: string | null;
   status: StatusTugas;
   mode_penilaian: ModePenilaianTugas;
+  pakai_bobot_kontribusi: boolean;
   parameter: TugasParameter[];
 }
 
@@ -47,6 +49,8 @@ export interface NilaiTugasRow {
   plug: string | null;
   nilai: Record<string, number | null>;
   total: number | null;
+  total_kelompok: number | null;
+  bobot_kontribusi: number;
   status: StatusPersetujuan | null;
   catatan: string | null;
   revisi: number;
@@ -110,6 +114,24 @@ export const tugasService = {
     const query = plug ? `?plug=${encodeURIComponent(plug)}` : "";
     const response = await api<{ data: NilaiTugasRow[] }>(
       `${base(slug)}/${id}/nilai${query}`,
+      {
+        method: "PUT",
+        silent: true,
+        body: JSON.stringify({ items }),
+      },
+    );
+    return response.data ?? [];
+  },
+
+  async simpanKontribusi(
+    slug: string,
+    id: number,
+    items: Array<{ mahasiswa_id: number; bobot: number }>,
+    plug?: string | null,
+  ): Promise<NilaiTugasRow[]> {
+    const query = plug ? `?plug=${encodeURIComponent(plug)}` : "";
+    const response = await api<{ data: NilaiTugasRow[] }>(
+      `${base(slug)}/${id}/kontribusi${query}`,
       {
         method: "PUT",
         silent: true,

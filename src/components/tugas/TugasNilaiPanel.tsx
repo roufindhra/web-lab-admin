@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/Buttons";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
+import { Dialog } from "@/components/ui/Dialog";
+import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { MobileCard, MobileCardList } from "@/components/ui/MobileCardList";
 import {
   ApiError,
@@ -47,6 +49,7 @@ const STATUS_TUGAS_TONE: Record<ApiTugas["status"], BadgeTone> = {
 };
 
 const DRAFT_KOSONG: DraftNilai = { nilai: {}, status: {}, catatan: {} };
+const SEMUA_PLUG = "__semua__";
 
 function bangunEntitas(
   rows: NilaiTugasRow[],
@@ -69,33 +72,52 @@ function bangunEntitas(
 
   for (const row of urut) {
     const namaKelompok = row.kelompok?.trim();
-    const key = namaKelompok ? `k:${namaKelompok}` : `m:${row.mahasiswa_id}`;
+    const key = namaKelompok
+      ? `k:${row.plug ?? ""}:${namaKelompok}`
+      : `m:${row.mahasiswa_id}`;
     const anggota = grup.get(key) ?? [];
     anggota.push(row);
     grup.set(key, anggota);
   }
 
-  return Array.from(grup.entries()).map(([key, anggota]) => {
-    if (key.startsWith("k:")) {
-      const namaKelompok = key.slice(2);
+  return Array.from(grup.entries())
+    .map(([key, anggota]) => {
+      if (key.startsWith("k:")) {
+        const [, plug, ...sisa] = key.split(":");
+        const namaKelompok = sisa.join(":");
+        return {
+          key,
+          label: `Kelompok ${namaKelompok}`,
+          sublabel: `${plug ? `Plug ${plug} · ` : ""}${anggota.length} anggota: ${anggota
+            .map((item) => item.nama)
+            .join(", ")}`,
+          anggota,
+        };
+      }
+
+      const row = anggota[0];
       return {
         key,
-        label: `Kelompok ${namaKelompok}`,
-        sublabel: `${anggota.length} anggota: ${anggota
-          .map((item) => item.nama)
-          .join(", ")}`,
+        label: row.nama,
+        sublabel: `NIM ${row.nim} · Belum ada kelompok`,
         anggota,
       };
-    }
+    })
+    .sort((a, b) => {
+      const aKelompok = a.key.startsWith("k:");
+      const bKelompok = b.key.startsWith("k:");
 
-    const row = anggota[0];
-    return {
-      key,
-      label: row.nama,
-      sublabel: `NIM ${row.nim} · Belum ada kelompok`,
-      anggota,
-    };
-  });
+      if (aKelompok && bKelompok) {
+        const bandingNama = a.label.localeCompare(b.label, "id", {
+          numeric: true,
+        });
+        if (bandingNama !== 0) return bandingNama;
+        return a.key.localeCompare(b.key, "id", { numeric: true });
+      }
+      if (aKelompok !== bKelompok) return aKelompok ? -1 : 1;
+
+      return a.label.localeCompare(b.label, "id", { numeric: true });
+    });
 }
 
 function bangunDraft(
@@ -135,6 +157,140 @@ function formatSkor(value: number | null): string {
   return String(Number(value.toFixed(2)));
 }
 
+interface KontribusiItem {
+  mahasiswa_id: number;
+  nama: string;
+  bobot: string;
+  total: number | null;
+}
+
+function KontribusiDialog({
+  entity,
+  onClose,
+  onSubmit,
+}: {
+  entity: EntitasNilai;
+  onClose: () => void;
+  onSubmit: (items: Array<{ mahasiswa_id: number; bobot: number }>) => Promise<void>;
+}) {
+  const [items, setItems] = useState<KontribusiItem[]>(() =>
+    entity.anggota.map((anggota) => ({
+      mahasiswa_id: anggota.mahasiswa_id,
+      nama: anggota.nama,
+      bobot: String(anggota.bobot_kontribusi ?? 100),
+      total: anggota.total,
+    })),
+  );
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const simpan = async () => {
+    setError(null);
+    const parsed: Array<{ mahasiswa_id: number; bobot: number }> = [];
+
+    for (const item of items) {
+      const raw = item.bobot.trim().replace(",", ".");
+      if (raw === "") {
+        setError(`Bobot kontribusi ${item.nama} wajib diisi.`);
+        return;
+      }
+
+      const angka = Number(raw);
+      if (!Number.isFinite(angka) || angka < 0 || angka > 100) {
+        setError(`Bobot kontribusi ${item.nama} harus 0-100.`);
+        return;
+      }
+
+      parsed.push({ mahasiswa_id: item.mahasiswa_id, bobot: angka });
+    }
+
+    setIsSaving(true);
+    try {
+      await onSubmit(parsed);
+      onClose();
+    } catch (err) {
+      const messages = getFormErrorMessages(err);
+      setError(
+        messages.length > 0
+          ? messages.join(" ")
+          : "Gagal menyimpan bobot kontribusi.",
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <Dialog
+      isOpen
+      onClose={onClose}
+      title={`Bobot Kontribusi — ${entity.label}`}
+      className="sm:max-w-lg"
+    >
+      <div className="space-y-4">
+        <p className="text-xs text-(--md-sys-color-on-surface-variant)">
+          Nilai akhir tiap anggota = nilai kelompok × bobot kontribusi / 100.
+          Default 100 berarti sama dengan nilai kelompok.
+        </p>
+        <div className="space-y-2">
+          {items.map((item, index) => (
+            <div
+              key={item.mahasiswa_id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-(--md-sys-shape-corner-medium) border border-(--md-sys-color-outline-variant) p-2"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-(--md-sys-color-on-surface)">
+                  {item.nama}
+                </p>
+                <p className="text-[11px] text-(--md-sys-color-on-surface-variant)">
+                  Nilai akhir saat ini: {formatSkor(item.total)}
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Input
+                  type="number"
+                  min={0}
+                  max={100}
+                  step="any"
+                  inputMode="decimal"
+                  value={item.bobot}
+                  onChange={(event) =>
+                    setItems((current) =>
+                      current.map((row, i) =>
+                        i === index
+                          ? { ...row, bobot: event.target.value }
+                          : row,
+                      ),
+                    )
+                  }
+                  aria-label={`Bobot kontribusi ${item.nama}`}
+                  containerClassName="w-24"
+                />
+                <span className="text-xs text-(--md-sys-color-on-surface-variant)">
+                  %
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+        {error && <p className="text-xs text-red-500">{error}</p>}
+        <div className="flex justify-end gap-2 pt-2">
+          <Button variant="text" onClick={onClose} disabled={isSaving}>
+            Batal
+          </Button>
+          <Button
+            variant="filled"
+            onClick={() => void simpan()}
+            disabled={isSaving}
+          >
+            {isSaving ? "Menyimpan..." : "Simpan"}
+          </Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
 interface TugasNilaiPanelProps {
   slug: string;
   tugas: ApiTugas;
@@ -151,13 +307,19 @@ export function TugasNilaiPanel({
   onBack,
   onChanged,
 }: TugasNilaiPanelProps) {
-  const [plugTerpilih, setPlugTerpilih] = useState<string>(
-    () => tugas.plug ?? plugTersedia[0] ?? "",
-  );
+  const { isDosen } = useAdminAuth();
+  const [plugTerpilih, setPlugTerpilih] = useState<string>(() => {
+    if (tugas.plug !== null) return tugas.plug;
+    return isDosen ? SEMUA_PLUG : (plugTersedia[0] ?? "");
+  });
   const [rows, setRows] = useState<NilaiTugasRow[]>([]);
   const [draft, setDraft] = useState<DraftNilai>(DRAFT_KOSONG);
-  const [isLoading, setIsLoading] = useState<boolean>(
-    () => (tugas.plug ?? plugTersedia[0] ?? "") !== "",
+  const [isLoading, setIsLoading] = useState<boolean>(() => {
+    if (tugas.plug !== null) return true;
+    return isDosen ? true : (plugTersedia[0] ?? "") !== "";
+  });
+  const [kontribusiTarget, setKontribusiTarget] = useState<EntitasNilai | null>(
+    null,
   );
   const [saveStatus, setSaveStatus] = useState<StatusSimpan>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -174,6 +336,10 @@ export function TugasNilaiPanel({
 
   const modeNilai = tugas.mode_penilaian === "nilai";
   const bobotTotal = totalBobotTugas(tugas.parameter);
+  const plugUntukApi =
+    tugas.plug !== null || plugTerpilih === SEMUA_PLUG ? null : plugTerpilih;
+  const pakaiKontribusi =
+    tugas.cakupan === "kelompok" && modeNilai && tugas.pakai_bobot_kontribusi;
 
   useEffect(() => {
     if (!slug || plugTerpilih === "") return;
@@ -181,7 +347,7 @@ export function TugasNilaiPanel({
     let cancelled = false;
 
     tugasService
-      .nilai(slug, tugas.id, tugas.plug === null ? plugTerpilih : null)
+      .nilai(slug, tugas.id, plugUntukApi)
       .then((data) => {
         if (cancelled) return;
         pendingRef.current.clear();
@@ -223,6 +389,7 @@ export function TugasNilaiPanel({
     tugas.plug,
     tugas.cakupan,
     tugas.parameter,
+    plugUntukApi,
     plugTerpilih,
     loadVersion,
   ]);
@@ -430,7 +597,7 @@ export function TugasNilaiPanel({
           slug,
           tugas.id,
           items,
-          tugas.plug === null ? plugTerpilih : null,
+          plugUntukApi,
         );
 
         rowsRef.current = data;
@@ -516,6 +683,20 @@ export function TugasNilaiPanel({
     setSaveStatus("idle");
     setSearch("");
     setPlugTerpilih(value);
+  };
+
+  const simpanKontribusi = async (
+    items: Array<{ mahasiswa_id: number; bobot: number }>,
+  ) => {
+    const data = await tugasService.simpanKontribusi(
+      slug,
+      tugas.id,
+      items,
+      plugUntukApi,
+    );
+    rowsRef.current = data;
+    setRows(data);
+    entitasRef.current = bangunEntitas(data, tugas.cakupan);
   };
 
   const handleBack = async () => {
@@ -611,10 +792,20 @@ export function TugasNilaiPanel({
               label="Pilih Plug"
               value={plugTerpilih}
               onValueChange={(value) => void gantiPlug(value)}
-              options={plugTersedia.map((plug) => ({
-                value: plug,
-                label: plug,
-              }))}
+              options={
+                isDosen
+                  ? [
+                      { value: SEMUA_PLUG, label: "Semua plug" },
+                      ...plugTersedia.map((plug) => ({
+                        value: plug,
+                        label: plug,
+                      })),
+                    ]
+                  : plugTersedia.map((plug) => ({
+                      value: plug,
+                      label: plug,
+                    }))
+              }
               disabled={plugTersedia.length === 0}
             />
           ) : (
@@ -655,7 +846,9 @@ export function TugasNilaiPanel({
           variant="outlined"
           className="border-dashed py-10 text-center text-sm text-(--md-sys-color-on-surface-variant)"
         >
-          Belum ada mahasiswa terdaftar pada plug {plugTerpilih}.
+          {plugTerpilih === SEMUA_PLUG
+            ? "Belum ada mahasiswa terdaftar pada praktikum ini."
+            : `Belum ada mahasiswa terdaftar pada plug ${plugTerpilih}.`}
         </Card>
       ) : entitasTampil.length === 0 ? (
         <Card
@@ -694,7 +887,12 @@ export function TugasNilaiPanel({
               </thead>
               <tbody className="divide-y divide-(--md-sys-color-outline-variant)">
                 {entitasTampil.map((item) => {
-                  const total = item.anggota[0]?.total ?? null;
+                  const total =
+                    tugas.cakupan === "kelompok"
+                      ? (item.anggota[0]?.total_kelompok ??
+                        item.anggota[0]?.total ??
+                        null)
+                      : (item.anggota[0]?.total ?? null);
 
                   return (
                     <tr
@@ -708,6 +906,15 @@ export function TugasNilaiPanel({
                         <span className="block text-xs text-(--md-sys-color-on-surface-variant)">
                           {item.sublabel}
                         </span>
+                        {pakaiKontribusi && (
+                          <button
+                            type="button"
+                            onClick={() => setKontribusiTarget(item)}
+                            className="mt-1 inline-flex items-center rounded-full border border-(--md-sys-color-outline-variant) px-2 py-0.5 text-[10px] font-semibold text-(--md-sys-color-primary) hover:bg-(--md-sys-color-surface-container-high)"
+                          >
+                            Bobot Kontribusi
+                          </button>
+                        )}
                       </td>
                       {tugas.parameter.map((param) => (
                         <td
@@ -745,7 +952,12 @@ export function TugasNilaiPanel({
 
           <MobileCardList>
             {entitasTampil.map((item) => {
-              const total = item.anggota[0]?.total ?? null;
+              const total =
+                tugas.cakupan === "kelompok"
+                  ? (item.anggota[0]?.total_kelompok ??
+                    item.anggota[0]?.total ??
+                    null)
+                  : (item.anggota[0]?.total ?? null);
 
               return (
                 <MobileCard key={item.key} className="space-y-3">
@@ -759,6 +971,15 @@ export function TugasNilaiPanel({
                     <p className="mt-1 text-sm font-semibold text-(--md-sys-color-on-surface)">
                       Total: {formatSkor(total)}
                     </p>
+                    {pakaiKontribusi && (
+                      <button
+                        type="button"
+                        onClick={() => setKontribusiTarget(item)}
+                        className="mt-1 inline-flex items-center rounded-full border border-(--md-sys-color-outline-variant) px-2 py-0.5 text-[10px] font-semibold text-(--md-sys-color-primary) hover:bg-(--md-sys-color-surface-container-high)"
+                      >
+                        Bobot Kontribusi
+                      </button>
+                    )}
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     {tugas.parameter.map((param) => (
@@ -927,6 +1148,14 @@ export function TugasNilaiPanel({
             })}
           </MobileCardList>
         </>
+      )}
+
+      {kontribusiTarget && (
+        <KontribusiDialog
+          entity={kontribusiTarget}
+          onClose={() => setKontribusiTarget(null)}
+          onSubmit={simpanKontribusi}
+        />
       )}
     </div>
   );

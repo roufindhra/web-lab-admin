@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { Select, type SelectOption } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Buttons";
@@ -44,6 +45,7 @@ interface FormState {
   tanggal: string;
   status: StatusTugas;
   modePenilaian: ModePenilaianTugas;
+  pakaiBobotKontribusi: boolean;
   parameter: ParameterForm[];
 }
 
@@ -69,6 +71,7 @@ function formDariTugas(
       tanggal: tugas.tanggal ? tugas.tanggal.slice(0, 10) : "",
       status: tugas.status,
       modePenilaian: tugas.mode_penilaian,
+      pakaiBobotKontribusi: tugas.pakai_bobot_kontribusi,
       parameter:
         tugas.parameter.length > 0
           ? tugas.parameter.map((item) => ({
@@ -92,6 +95,7 @@ function formDariTugas(
     tanggal: "",
     status: "draft",
     modePenilaian: "nilai",
+    pakaiBobotKontribusi: false,
     parameter: [{ ...PARAMETER_BARU }],
   };
 }
@@ -238,6 +242,10 @@ export function TugasFormDialog({
       tanggal: form.tanggal === "" ? null : form.tanggal,
       status: form.status,
       mode_penilaian: form.modePenilaian,
+      pakai_bobot_kontribusi:
+        form.cakupan === "kelompok" && form.modePenilaian === "nilai"
+          ? form.pakaiBobotKontribusi
+          : false,
       parameter,
     });
   };
@@ -344,6 +352,23 @@ export function TugasFormDialog({
             />
           </div>
         </div>
+
+        {form.cakupan === "kelompok" && form.modePenilaian === "nilai" && (
+          <div className="space-y-2 rounded-(--md-sys-shape-corner-medium) border border-(--md-sys-color-outline-variant) p-3">
+            <Checkbox
+              label="Gunakan bobot kontribusi anggota kelompok"
+              checked={form.pakaiBobotKontribusi}
+              onCheckedChange={(checked) =>
+                ubah("pakaiBobotKontribusi", checked)
+              }
+            />
+            <p className="text-xs text-(--md-sys-color-on-surface-variant)">
+              Jika aktif, nilai tiap anggota = nilai kelompok × bobot kontribusi
+              (0–100). Bobot diatur lewat popup di baris kelompok. Menonaktifkan
+              tidak menghapus bobot yang sudah tersimpan.
+            </p>
+          </div>
+        )}
 
         <p className="text-xs text-(--md-sys-color-on-surface-variant)">
           {isDosen
