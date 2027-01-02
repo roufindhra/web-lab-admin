@@ -38,7 +38,6 @@ async function fetchMahasiswaAngkatan(angkatan: number): Promise<Mahasiswa[]> {
   while (true) {
     const response = await mahasiswaService.getAll({
       angkatan,
-      role: "mahasiswa",
       status: "active",
       page,
       perPage: 100,
