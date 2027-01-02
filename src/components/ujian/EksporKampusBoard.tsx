@@ -70,7 +70,7 @@ function KartuItem({
       <div className="flex items-start gap-1.5">
         <button
           type="button"
-          className="mt-0.5 cursor-grab text-(--md-sys-color-on-surface-variant) active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40"
+          className="mt-0.5 hidden cursor-grab text-(--md-sys-color-on-surface-variant) active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40 sm:inline-flex"
           disabled={!bisaUbah}
           aria-label={`Geser ${kartu.kode} ${kartu.label}`}
           {...attributes}
@@ -133,6 +133,30 @@ function KartuItem({
               </button>
             </div>
           )}
+
+          <div className="mt-2 sm:hidden">
+            <label className="text-[10px] font-semibold text-(--md-sys-color-on-surface-variant)">
+              Pindah kategori
+            </label>
+            <select
+              value={kartu.kategori ?? ""}
+              disabled={!bisaUbah}
+              onChange={(event) =>
+                onPindah(
+                  kartu.key,
+                  (event.target.value || null) as KategoriKampus | null,
+                )
+              }
+              className="mt-0.5 w-full rounded border border-(--md-sys-color-outline) bg-(--md-sys-color-surface) px-2 py-1.5 text-xs text-(--md-sys-color-on-surface)"
+            >
+              <option value="">Belum dipetakan</option>
+              {KATEGORI.map((kategori) => (
+                <option key={kategori} value={kategori}>
+                  {LABEL_KATEGORI_RESMI[kategori]}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
     </div>

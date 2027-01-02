@@ -65,7 +65,7 @@ export default function TolakModal({
             value={catatan}
             onChange={(e) => setCatatan(e.target.value)}
             rows={3}
-            placeholder="Tuliskan alasan penolakan pengajuan ini..."
+            title="Tuliskan alasan penolakan pengajuan ini..."
             className="w-full rounded-(--md-sys-shape-corner-medium) border border-(--md-sys-color-outline) bg-(--md-sys-color-surface) px-3.5 py-2 text-sm text-(--md-sys-color-on-surface) transition-all focus:border-(--md-sys-color-primary) focus:outline-none focus:ring-1 focus:ring-(--md-sys-color-primary)"
           />
         </div>

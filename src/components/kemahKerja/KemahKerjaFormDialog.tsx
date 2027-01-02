@@ -8,6 +8,7 @@ import {
 import { Button } from "@/components/ui/Buttons";
 import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { Select } from "@/components/ui/Select";
 
 interface FormState {
@@ -162,7 +163,7 @@ function FormBody({
         label="Nama Kegiatan"
         value={form.nama}
         onChange={(event) => update("nama", event.target.value)}
-        placeholder="Contoh: Kemah Kerja Desa Girikerto"
+        title="Contoh: Kemah Kerja Desa Girikerto"
         error={errors.nama}
       />
 
@@ -173,7 +174,7 @@ function FormBody({
           inputMode="numeric"
           value={form.angkatan}
           onChange={(event) => update("angkatan", event.target.value)}
-          placeholder="2024"
+          title="Contoh: 2024"
           error={errors.angkatan}
         />
         <Select
@@ -188,24 +189,22 @@ function FormBody({
         label="Desa / Lokasi"
         value={form.desa}
         onChange={(event) => update("desa", event.target.value)}
-        placeholder="Contoh: Desa Girikerto, Kapanewon Turi"
+        title="Contoh: Desa Girikerto, Kapanewon Turi"
         error={errors.desa}
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Input
+        <DatePicker
           label="Tanggal Mulai"
-          type="date"
           value={form.tanggal_mulai}
-          onChange={(event) => update("tanggal_mulai", event.target.value)}
+          onChange={(value) => update("tanggal_mulai", value)}
           error={errors.tanggal_mulai}
         />
-        <Input
+        <DatePicker
           label="Tanggal Selesai"
-          type="date"
           value={form.tanggal_selesai}
           min={form.tanggal_mulai || undefined}
-          onChange={(event) => update("tanggal_selesai", event.target.value)}
+          onChange={(value) => update("tanggal_selesai", value)}
           error={errors.tanggal_selesai}
         />
       </div>
@@ -222,7 +221,7 @@ function FormBody({
           rows={4}
           value={form.deskripsi}
           onChange={(event) => update("deskripsi", event.target.value)}
-          placeholder="Informasi singkat pelaksanaan Kemah Kerja"
+          title="Contoh: Survei pemetaan desa selama 3 hari"
           className="w-full rounded-(--md-sys-shape-corner-medium) border border-(--md-sys-color-outline) bg-(--md-sys-color-surface) px-3.5 py-2 text-sm text-(--md-sys-color-on-surface) transition-all focus:border-(--md-sys-color-primary) focus:outline-none focus:ring-1 focus:ring-(--md-sys-color-primary)"
         />
       </div>

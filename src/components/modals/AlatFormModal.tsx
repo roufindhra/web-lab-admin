@@ -222,7 +222,7 @@ export default function AlatFormModal({
           label="Kode Inventaris"
           value={inventaris}
           onChange={(e) => setInventaris(e.target.value)}
-          placeholder="Misal: INV/SGG/2026/001"
+          title="Misal: INV/SGG/2026/001"
           disabled={!canCrud}
         />
 
@@ -230,7 +230,7 @@ export default function AlatFormModal({
           label="Nama Alat"
           value={namaAlat}
           onChange={(e) => setNamaAlat(e.target.value)}
-          placeholder="Misal: Total Station Hi-Target"
+          title="Misal: Total Station Hi-Target"
           disabled={!canCrud}
         />
 
@@ -239,14 +239,14 @@ export default function AlatFormModal({
             label="Merk"
             value={merk}
             onChange={(e) => setMerk(e.target.value)}
-            placeholder="Misal: Topcon / Leica"
+            title="Misal: Topcon / Leica"
             disabled={!canCrud}
           />
           <Input
             label="Tipe"
             value={tipe}
             onChange={(e) => setTipe(e.target.value)}
-            placeholder="Misal: HTS-420R"
+            title="Misal: HTS-420R"
             disabled={!canCrud}
           />
         </div>
@@ -255,7 +255,7 @@ export default function AlatFormModal({
           label="Serial Number"
           value={serialNumber}
           onChange={(e) => setSerialNumber(e.target.value)}
-          placeholder="Nomor Seri Perangkat"
+          title="Contoh: SN-2026-001"
           disabled={!canCrud}
         />
 
@@ -263,7 +263,7 @@ export default function AlatFormModal({
           label="Lokasi Penyimpanan"
           value={lokasiPenyimpanan}
           onChange={(e) => setLokasiPenyimpanan(e.target.value)}
-          placeholder="Misal: Lemari A3 Lab SGG"
+          title="Misal: Lemari A3 Lab SGG"
           disabled={!canCrud}
         />
 
@@ -312,7 +312,7 @@ export default function AlatFormModal({
                     onChange={(e) =>
                       updateEntry(entryIndex, { jumlah: e.target.value })
                     }
-                    placeholder="Jumlah"
+                    title="Contoh: 1"
                     className="text-xs"
                     disabled={!canEditKondisi}
                   />
@@ -345,7 +345,7 @@ export default function AlatFormModal({
                               komponen: e.target.value,
                             })
                           }
-                          placeholder="Komponen"
+                          title="Contoh: Lensa"
                           className="text-xs"
                           disabled={!canEditKondisi}
                         />
@@ -357,7 +357,7 @@ export default function AlatFormModal({
                               keterangan: e.target.value,
                             })
                           }
-                          placeholder="Keterangan kerusakan"
+                          title="Contoh: Lensa tergores"
                           className="text-xs"
                           disabled={!canEditKondisi}
                         />

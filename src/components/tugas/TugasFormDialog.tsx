@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { Select, type SelectOption } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Buttons";
 import { ActionIconButton } from "@/components/ui/ActionIconButton";
@@ -253,7 +254,7 @@ export function TugasFormDialog({
           label="Nama Tugas"
           value={form.nama}
           onChange={(event) => ubah("nama", event.target.value)}
-          placeholder="Mis. Laporan Praktikum 1 — Pengukuran Polygon"
+          title="Mis. Laporan Praktikum 1 — Pengukuran Polygon"
           autoFocus
         />
 
@@ -269,7 +270,7 @@ export function TugasFormDialog({
             rows={2}
             value={form.deskripsi}
             onChange={(event) => ubah("deskripsi", event.target.value)}
-            placeholder="Keterangan singkat mengenai tugas atau laporan."
+            title="Keterangan singkat mengenai tugas atau laporan."
             className="w-full rounded-(--md-sys-shape-corner-medium) border border-(--md-sys-color-outline) bg-(--md-sys-color-surface) px-3.5 py-2 text-base text-(--md-sys-color-on-surface) transition-all focus:border-(--md-sys-color-primary) focus:outline-none focus:ring-1 focus:ring-(--md-sys-color-primary) sm:text-sm"
           />
         </div>
@@ -317,11 +318,10 @@ export function TugasFormDialog({
                 : pilihanPlug.filter((option) => option.value !== "")
             }
           />
-          <Input
+          <DatePicker
             label="Tenggat / Tanggal"
-            type="date"
             value={form.tanggal}
-            onChange={(event) => ubah("tanggal", event.target.value)}
+            onChange={(value) => ubah("tanggal", value)}
           />
           <Select
             label="Status"
@@ -379,7 +379,7 @@ export function TugasFormDialog({
                     onChange={(event) =>
                       ubahParameter(index, { nama: event.target.value })
                     }
-                    placeholder="Mis. Isi laporan"
+                    title="Mis. Isi laporan"
                   />
                   <Input
                     label="Bobot"

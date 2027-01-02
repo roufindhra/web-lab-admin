@@ -12,11 +12,12 @@ export interface KemahKerja {
   desa: string;
   tanggal_mulai: string;
   tanggal_selesai: string;
+  jumlah_hari: number;
   status: KemahKerjaStatus;
   deskripsi: string;
 }
 
-export type KemahKerjaPayload = Omit<KemahKerja, "id" | "slug">;
+export type KemahKerjaPayload = Omit<KemahKerja, "id" | "slug" | "jumlah_hari">;
 
 export interface KemahKerjaKelompok {
   id: number;
@@ -73,6 +74,7 @@ export interface KemahKerjaKejadianPelanggaran {
   alokasi: AlokasiPelanggaran;
   bobot_anggota: Record<string, number>;
   keparahan: string | null;
+  bobot_efektif?: number;
   catatan: string;
 }
 
@@ -93,6 +95,99 @@ export type KemahKerjaAlokasiPayload = Pick<
   KemahKerjaAlokasiHarian,
   "hari_ke" | "kelompok_id" | "alokasi" | "bobot_anggota"
 >;
+
+export interface RekapPengukuranKelompok {
+  kelompok: KemahKerjaKelompok;
+  jumlahAnggota: number;
+  pool: number;
+  totalPersen: number;
+  totalPotongan: number;
+  sisa: number;
+  nilaiAnggota: Record<number, number>;
+}
+
+export interface RekapSesi {
+  pool: number;
+  totalPersen: number;
+  totalPotongan: number;
+  sisa: number;
+  nilai: Record<number, number>;
+}
+
+export interface RekapHari {
+  hari_ke: number;
+  tanggal: string;
+  pengukuranKelompok: RekapPengukuranKelompok[];
+  pengukuran: Record<number, number>;
+  laporan: RekapSesi;
+}
+
+export interface RingkasanAkhirMahasiswa {
+  pengukuran: number;
+  laporan: number;
+}
+
+export interface RekapKegiatan {
+  hari: RekapHari[];
+  akhir: Record<number, RingkasanAkhirMahasiswa>;
+}
+
+interface BackendRekapHari {
+  hari_ke: number;
+  tanggal: string;
+  pengukuran_kelompok: Array<{
+    kelompok: KemahKerjaKelompok;
+    kelompok_id: number;
+    nama: string;
+    area: string;
+    jumlah_anggota: number;
+    pool: number;
+    total_persen: number;
+    total_potongan: number;
+    sisa: number;
+    nilai_anggota: Record<string, number>;
+  }>;
+  pengukuran: Record<string, number>;
+  laporan: {
+    pool: number;
+    total_persen: number;
+    total_potongan: number;
+    sisa: number;
+    nilai: Record<string, number>;
+  };
+}
+
+interface BackendRekapKegiatan {
+  hari: BackendRekapHari[];
+  akhir: Record<string, RingkasanAkhirMahasiswa>;
+}
+
+function normalisasiRekap(data: BackendRekapKegiatan): RekapKegiatan {
+  return {
+    hari: data.hari.map((hari) => ({
+      hari_ke: hari.hari_ke,
+      tanggal: hari.tanggal,
+      pengukuranKelompok: hari.pengukuran_kelompok.map((item) => ({
+        kelompok: item.kelompok,
+        jumlahAnggota: item.jumlah_anggota,
+        pool: item.pool,
+        totalPersen: item.total_persen,
+        totalPotongan: item.total_potongan,
+        sisa: item.sisa,
+        nilaiAnggota: item.nilai_anggota,
+      })),
+      pengukuran: hari.pengukuran,
+      laporan: {
+        pool: hari.laporan.pool,
+        totalPersen: hari.laporan.total_persen,
+        totalPotongan: hari.laporan.total_potongan,
+        sisa: hari.laporan.sisa,
+        nilai: hari.laporan.nilai,
+      },
+    })),
+    akhir: data.akhir,
+  };
+}
 
 interface ListResponse<T> {
   data: T[];
@@ -152,6 +247,13 @@ export const kemahKerjaService = {
 
   async deleteKegiatan(id: number): Promise<void> {
     await api<{ message: string }>(`${base}/${id}`, { method: "DELETE" });
+  },
+
+  async getRekap(slug: string): Promise<RekapKegiatan> {
+    const response = await api<BackendRekapKegiatan>(
+      `${pathKegiatan(slug)}/rekap`,
+    );
+    return normalisasiRekap(response);
   },
 
   async listKelompok(slug: string): Promise<KemahKerjaKelompok[]> {

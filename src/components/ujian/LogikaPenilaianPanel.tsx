@@ -132,7 +132,7 @@ export function LogikaPenilaianPanel({
                 event.target.value === "" ? null : Number(event.target.value),
             })
           }
-          placeholder="-"
+          title="Kosongkan jika tanpa KKM"
         />
       </div>
 

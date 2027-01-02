@@ -190,7 +190,7 @@ export default function KurikulumDetail() {
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Cari nama atau isi materi..."
+            title="Cari nama atau isi materi..."
             containerClassName="w-full sm:w-64"
           />
           <Button

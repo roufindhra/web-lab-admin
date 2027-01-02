@@ -261,7 +261,7 @@ export function KomponenEditorDialog({
           label="Nama Kolom"
           value={label}
           onChange={(event) => setLabel(event.target.value)}
-          placeholder="Mis. Ketepatan Pengukuran"
+          title="Mis. Ketepatan Pengukuran"
           autoFocus
         />
 
@@ -334,13 +334,13 @@ export function KomponenEditorDialog({
                 label="Label Ujung Kiri (Min)"
                 value={labelMin}
                 onChange={(event) => setLabelMin(event.target.value)}
-                placeholder="Mis. Tidak tepat"
+                title="Mis. Tidak tepat"
               />
               <Input
                 label="Label Ujung Kanan (Maks)"
                 value={labelMax}
                 onChange={(event) => setLabelMax(event.target.value)}
-                placeholder="Mis. Tepat"
+                title="Mis. Tepat"
               />
             </div>
           </div>
@@ -363,7 +363,7 @@ export function KomponenEditorDialog({
               </Button>
             </div>
 
-            <div className="grid grid-cols-[1fr_1fr_auto] gap-2 text-[11px] font-semibold text-(--md-sys-color-on-surface-variant)">
+            <div className="hidden gap-2 text-[11px] font-semibold text-(--md-sys-color-on-surface-variant) sm:grid sm:grid-cols-[1fr_1fr_auto]">
               <span>Waktu (mm:ss)</span>
               <span>Nilai (0–100)</span>
               <span />
@@ -372,14 +372,14 @@ export function KomponenEditorDialog({
             {aturan.map((item, index) => (
               <div
                 key={index}
-                className="grid grid-cols-[1fr_1fr_auto] items-center gap-2"
+                className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-center"
               >
                 <Input
                   value={item.waktu}
                   onChange={(event) =>
                     ubahAturan(index, { waktu: event.target.value })
                   }
-                  placeholder="2:30"
+                  title="Contoh: 2:30"
                 />
                 <Input
                   type="number"
@@ -389,7 +389,7 @@ export function KomponenEditorDialog({
                   onChange={(event) =>
                     ubahAturan(index, { nilai: event.target.value })
                   }
-                  placeholder="85"
+                  title="Contoh: 85"
                 />
                 <ActionIconButton
                   symbol="×"
@@ -425,7 +425,7 @@ export function KomponenEditorDialog({
               </Button>
             </div>
 
-            <div className="grid grid-cols-[1fr_6rem_auto] gap-2 text-[11px] font-semibold text-(--md-sys-color-on-surface-variant)">
+            <div className="hidden gap-2 text-[11px] font-semibold text-(--md-sys-color-on-surface-variant) sm:grid sm:grid-cols-[1fr_6rem_auto]">
               <span>Pilihan</span>
               <span>Nilai (0–100)</span>
               <span />
@@ -434,14 +434,14 @@ export function KomponenEditorDialog({
             {opsi.map((item, index) => (
               <div
                 key={index}
-                className="grid grid-cols-[1fr_6rem_auto] items-center gap-2"
+                className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_6rem_auto] sm:items-center"
               >
                 <Input
                   value={item.label}
                   onChange={(event) =>
                     ubahOpsi(index, { label: event.target.value })
                   }
-                  placeholder={`Pilihan ${index + 1}`}
+                  title={`Contoh: Pilihan ${index + 1}`}
                 />
                 <Input
                   type="number"
@@ -451,7 +451,7 @@ export function KomponenEditorDialog({
                   onChange={(event) =>
                     ubahOpsi(index, { nilai: event.target.value })
                   }
-                  placeholder="100"
+                  title="Contoh: 100"
                 />
                 <ActionIconButton
                   symbol="×"
@@ -474,7 +474,7 @@ export function KomponenEditorDialog({
           label="Deskripsi (opsional)"
           value={deskripsi}
           onChange={(event) => setDeskripsi(event.target.value)}
-          placeholder="Petunjuk singkat untuk penilai"
+          title="Contoh: Tulis langkah pengukuran"
         />
 
         <Checkbox

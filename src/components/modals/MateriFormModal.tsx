@@ -69,7 +69,7 @@ export default function MateriFormModal({
           id="materi-nama"
           value={materiNama}
           onChange={(e) => setMateriNama(e.target.value)}
-          placeholder="cth. Kerangka Kontrol Vertikal"
+          title="cth. Kerangka Kontrol Vertikal"
         />
 
         <div className="space-y-1">

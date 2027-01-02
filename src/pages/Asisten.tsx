@@ -345,7 +345,7 @@ export default function Asisten() {
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Cari nama atau NIM..."
+          title="Cari nama atau NIM..."
           containerClassName="w-full sm:w-64"
         />
         <div

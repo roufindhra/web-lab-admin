@@ -309,7 +309,7 @@ export default function KemahKerjaKelompok() {
             onChange={(event) =>
               setForm((current) => ({ ...current, nama: event.target.value }))
             }
-            placeholder="Contoh: Kelompok A"
+            title="Contoh: Kelompok A"
             error={formErrors.nama}
           />
           <Input
@@ -318,7 +318,7 @@ export default function KemahKerjaKelompok() {
             onChange={(event) =>
               setForm((current) => ({ ...current, area: event.target.value }))
             }
-            placeholder="Contoh: Dusun Krajan — Blok Utara"
+            title="Contoh: Dusun Krajan — Blok Utara"
           />
           <div>
             <Select
@@ -379,7 +379,7 @@ export default function KemahKerjaKelompok() {
             max={50}
             value={generateCount}
             onChange={(event) => setGenerateCount(event.target.value)}
-            placeholder="mis. 5"
+            title="mis. 5"
           />
           <div className="flex flex-wrap justify-end gap-2 pt-2">
             <Button

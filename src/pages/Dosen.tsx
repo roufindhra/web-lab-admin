@@ -291,7 +291,7 @@ export default function DosenPage() {
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Cari nama, NIP, atau surel..."
+          title="Cari nama, NIP, atau surel..."
           containerClassName="w-full sm:w-64"
         />
         <Select
@@ -610,7 +610,7 @@ export default function DosenPage() {
             onChange={(event) =>
               setForm((current) => ({ ...current, nama: event.target.value }))
             }
-            placeholder="mis. Dr. Nama Dosen, S.T., M.T."
+            title="mis. Dr. Nama Dosen, S.T., M.T."
           />
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -621,7 +621,7 @@ export default function DosenPage() {
               onChange={(event) =>
                 setForm((current) => ({ ...current, nip: event.target.value }))
               }
-              placeholder="mis. 198510112019032015"
+              title="mis. 198510112019032015"
               className="font-mono"
             />
             <Input
@@ -631,7 +631,7 @@ export default function DosenPage() {
               onChange={(event) =>
                 setForm((current) => ({ ...current, surel: event.target.value }))
               }
-              placeholder="mis. dosen@upnyk.ac.id"
+              title="mis. dosen@upnyk.ac.id"
             />
           </div>
 
@@ -671,7 +671,7 @@ export default function DosenPage() {
                         ),
                       }))
                     }
-                    placeholder="mis. Penginderaan Jauh"
+                    title="mis. Penginderaan Jauh"
                     containerClassName="flex-1"
                   />
                   <Button

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import {
   kemahKerjaService,
   type AlokasiPelanggaran,
@@ -9,6 +10,7 @@ import {
   type KemahKerjaKejadianPayload,
   type KemahKerjaKelompok,
   type KemahKerjaPeserta,
+  type RekapKegiatan,
   type SesiPenilaian,
 } from "@/services";
 import {
@@ -16,17 +18,13 @@ import {
   SESI_TONES,
   labelKeparahan,
 } from "@/components/kemahKerja/status";
-import {
-  bobotKejadian,
-  daftarHariKegiatan,
-  hitungRekapHari,
-} from "@/utils/kemahKerja";
 import { formatTanggal } from "@/utils/format-date";
 import { cn } from "@/utils/cn";
 import { ActionIconButton } from "@/components/ui/ActionIconButton";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Buttons";
 import { Card } from "@/components/ui/Card";
+import { Collapsible } from "@/components/ui/Collapsible";
 import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
@@ -97,7 +95,7 @@ function BobotAnggotaEditor({
                   inputMode="decimal"
                   min={0}
                   max={100}
-                  placeholder="0"
+                  title="Isi bobot 0-100"
                   aria-label={`Bobot ${peserta.nama}`}
                   containerClassName="w-20"
                   value={values[String(peserta.mahasiswa_id)] ?? ""}
@@ -167,6 +165,7 @@ export default function CatatanPelanggaranSection({
   alokasiList,
   kelompokList,
   pesertaList,
+  rekap,
   onChanged,
 }: {
   kegiatan: KemahKerja;
@@ -175,11 +174,12 @@ export default function CatatanPelanggaranSection({
   alokasiList: KemahKerjaAlokasiHarian[];
   kelompokList: KemahKerjaKelompok[];
   pesertaList: KemahKerjaPeserta[];
+  rekap: RekapKegiatan;
   onChanged: () => void;
 }) {
-  const hariList = useMemo(() => daftarHariKegiatan(kegiatan), [kegiatan]);
+  const hariList = rekap.hari;
   const [hariKe, setHariKe] = useState(1);
-  const hariAktif = Math.min(hariKe, hariList.length);
+  const hariAktif = Math.min(hariKe, hariList.length || 1);
   const sesiHariIni = hariList[hariAktif - 1];
 
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -233,27 +233,7 @@ export default function CatatanPelanggaranSection({
     [alokasiList, hariAktif],
   );
 
-  const rekapHari = useMemo(
-    () =>
-      hitungRekapHari({
-        hariKe: hariAktif,
-        tanggal: sesiHariIni?.tanggal ?? "",
-        aturanList,
-        kejadianList,
-        alokasiList,
-        kelompokList,
-        pesertaList,
-      }),
-    [
-      hariAktif,
-      sesiHariIni?.tanggal,
-      aturanList,
-      kejadianList,
-      alokasiList,
-      kelompokList,
-      pesertaList,
-    ],
-  );
+  const rekapHari = rekap.hari[hariAktif - 1];
 
   const kejadianHariIni = useMemo(
     () => kejadianList.filter((item) => item.hari_ke === hariAktif),
@@ -565,7 +545,7 @@ export default function CatatanPelanggaranSection({
             )}
             {aturan && (
               <span className="text-xs tabular-nums text-(--md-sys-color-on-surface-variant)">
-                -{bobotKejadian(aturan, kejadian)}%
+                -{kejadian.bobot_efektif ?? aturan.bobot}%
               </span>
             )}
           </div>
@@ -679,9 +659,13 @@ export default function CatatanPelanggaranSection({
                           {formatAngka(rekap.sisa)}
                         </p>
                       </div>
-                      <span className="shrink-0 text-xs text-(--md-sys-color-on-surface-variant)">
-                        {isExpanded ? "▾" : "▸"}
-                      </span>
+                      <ChevronDown
+                        className={cn(
+                          "size-4 shrink-0 text-(--md-sys-color-on-surface-variant) transition-transform duration-200",
+                          isExpanded && "rotate-180",
+                        )}
+                        aria-hidden="true"
+                      />
                     </button>
                     <Button
                       size="sm"
@@ -693,7 +677,7 @@ export default function CatatanPelanggaranSection({
                     </Button>
                   </div>
 
-                  {isExpanded && (
+                  <Collapsible open={isExpanded}>
                     <div className="border-t border-(--md-sys-color-outline-variant)">
                       <div className="grid grid-cols-2 gap-2 px-4 py-3 sm:grid-cols-4">
                         <StatBox
@@ -742,7 +726,7 @@ export default function CatatanPelanggaranSection({
                         </ul>
                       )}
                     </div>
-                  )}
+                  </Collapsible>
                 </Card>
               );
             })}
@@ -793,12 +777,16 @@ export default function CatatanPelanggaranSection({
                   {formatAngka(rekapHari.laporan.sisa)}
                 </p>
               </div>
-              <span className="shrink-0 text-xs text-(--md-sys-color-on-surface-variant)">
-                {activeExpandedKey === "laporan" ? "▾" : "▸"}
-              </span>
+              <ChevronDown
+                className={cn(
+                  "size-4 shrink-0 text-(--md-sys-color-on-surface-variant) transition-transform duration-200",
+                  activeExpandedKey === "laporan" && "rotate-180",
+                )}
+                aria-hidden="true"
+              />
             </button>
 
-            {activeExpandedKey === "laporan" && (
+            <Collapsible open={activeExpandedKey === "laporan"}>
               <div className="border-t border-(--md-sys-color-outline-variant)">
                 <div className="grid grid-cols-2 gap-2 px-4 py-3 sm:grid-cols-4">
                   <StatBox
@@ -833,7 +821,7 @@ export default function CatatanPelanggaranSection({
                   </ul>
                 )}
               </div>
-            )}
+            </Collapsible>
           </Card>
         )}
       </div>
@@ -998,7 +986,7 @@ export default function CatatanPelanggaranSection({
             onChange={(event) =>
               setForm((current) => ({ ...current, catatan: event.target.value }))
             }
-            placeholder="Keterangan tambahan"
+            title="Contoh: Terlambat mengumpulkan laporan"
           />
 
           <div className="flex flex-wrap justify-end gap-2 pt-2">

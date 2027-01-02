@@ -308,7 +308,7 @@ function ClaimTokenForm({
     <form onSubmit={handleSubmit} className="flex flex-col gap-2 sm:w-auto">
       <div className="flex flex-col gap-2 sm:flex-row">
         <Input
-          placeholder="Kode Token..."
+          title="Masukkan kode token akses"
           value={code}
           onChange={(e) => setCode(e.target.value)}
           className="w-full text-xs sm:w-40"

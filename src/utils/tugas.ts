@@ -43,32 +43,3 @@ export const LABEL_STATUS_PERSETUJUAN: Record<StatusPersetujuan, string> = {
 export function totalBobotTugas(parameter: TugasParameter[]): number {
   return parameter.reduce((total, item) => total + (Number(item.bobot) || 0), 0);
 }
-
-/**
- * Hitung total nilai berbobot dari nilai mentah per parameter.
- * Parameter kosong/tidak valid diabaikan; mengembalikan null jika belum ada nilai.
- */
-export function hitungTotalTugas(
-  parameter: TugasParameter[],
-  nilai: Record<string, number | null>,
-): number | null {
-  let total = 0;
-  let bobot = 0;
-
-  for (const item of parameter) {
-    const mentah = nilai[item.nama];
-    if (mentah === null || mentah === undefined || !Number.isFinite(mentah)) {
-      continue;
-    }
-
-    const bobotItem = Number(item.bobot) || 0;
-    if (bobotItem <= 0) continue;
-
-    total += Math.max(0, Math.min(100, mentah)) * bobotItem;
-    bobot += bobotItem;
-  }
-
-  if (bobot <= 0) return null;
-
-  return Math.round((total / bobot) * 100) / 100;
-}

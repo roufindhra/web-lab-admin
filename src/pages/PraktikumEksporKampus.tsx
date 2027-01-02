@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { Button } from '@/components/ui/Buttons'
 import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
 import { EksporKampusBoard, type KartuAgenda } from '@/components/ujian/EksporKampusBoard'
+import { DistribusiNilaiLengkap } from '@/components/ekspor/DistribusiNilai'
 import {
   eksporKampusService,
   praktikumService,
   type AgendaEkspor,
+  type DistribusiNilai,
   type KategoriKampus,
   type MappingAgenda,
   type ModeEkspor,
@@ -90,6 +92,12 @@ function Workspace({ slug }: { slug?: string }) {
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
 
+  const [preview, setPreview] = useState<DistribusiNilai | null>(null)
+  const [isLoadingPreview, setIsLoadingPreview] = useState(true)
+  const [previewError, setPreviewError] = useState<string | null>(null)
+  const [previewVersion, setPreviewVersion] = useState(0)
+  const previewRef = useRef<DistribusiNilai | null>(null)
+
   useEffect(() => {
     if (!slug) return
 
@@ -117,6 +125,75 @@ function Workspace({ slug }: { slug?: string }) {
       cancelled = true
     }
   }, [slug])
+
+  useEffect(() => {
+    if (!slug) return
+
+    const segarkan = () => {
+      if (document.visibilityState === 'visible') {
+        setPreviewVersion((value) => value + 1)
+      }
+    }
+
+    const interval = window.setInterval(segarkan, 12000)
+    window.addEventListener('focus', segarkan)
+    document.addEventListener('visibilitychange', segarkan)
+
+    return () => {
+      window.clearInterval(interval)
+      window.removeEventListener('focus', segarkan)
+      document.removeEventListener('visibilitychange', segarkan)
+    }
+  }, [slug])
+
+  useEffect(() => {
+    if (!slug || isLoading) return
+
+    let cancelled = false;
+
+    const timer = window.setTimeout(() => {
+      if (previewRef.current === null) setIsLoadingPreview(true);
+
+      const bobotNumerik = Object.fromEntries(
+        KATEGORI.map((kategori) => [
+          kategori,
+          Number(bobot[kategori]) || 0,
+        ]),
+      ) as Record<KategoriKampus, number>;
+
+      const mapping: MappingAgenda[] = kartu
+        .filter((item) => item.kategori !== null)
+        .map((item, index) => ({
+          tipe: item.tipe,
+          id: item.id,
+          kategori: item.kategori as KategoriKampus,
+          bobot: item.bobotCard,
+          urutan: index,
+        }));
+
+      eksporKampusService
+        .preview(slug, { mode, bobot: bobotNumerik, mapping })
+        .then((data) => {
+          if (cancelled) return;
+          previewRef.current = data;
+          setPreview(data);
+          setPreviewError(null);
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setPreviewError("Preview distribusi nilai gagal dimuat.");
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setIsLoadingPreview(false);
+        });
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [slug, isLoading, mode, bobot, kartu, previewVersion]);
 
   const totalBobot = useMemo(
     () => KATEGORI.reduce((total, kategori) => total + (Number(bobot[kategori]) || 0), 0),
@@ -375,6 +452,14 @@ function Workspace({ slug }: { slug?: string }) {
               Total bobot: {totalBobot} / 100
             </p>
           </Card>
+
+          <DistribusiNilaiLengkap
+            data={preview}
+            isLoading={isLoadingPreview}
+            error={previewError}
+            title="Preview Distribusi Nilai"
+            subtitle="Live mengikuti perubahan mode, bobot, dan pemetaan card yang belum disimpan."
+          />
 
           {mode === 'agenda' ? (
             <Card variant="outlined" className="space-y-4">

@@ -1,16 +1,11 @@
 import { useMemo, useState } from "react";
 import type {
   KemahKerja,
-  KemahKerjaAlokasiHarian,
   KemahKerjaAturanPelanggaran,
-  KemahKerjaKejadianPelanggaran,
   KemahKerjaKelompok,
   KemahKerjaPeserta,
+  RekapKegiatan,
 } from "@/services";
-import {
-  daftarHariKegiatan,
-  hitungRekapKegiatan,
-} from "@/utils/kemahKerja";
 import { formatTanggal } from "@/utils/format-date";
 import { Card } from "@/components/ui/Card";
 import {
@@ -25,36 +20,20 @@ function formatNilai(nilai: number): string {
 }
 
 export default function RekapNilaiSection({
-  kegiatan,
   aturanList,
-  kejadianList,
-  alokasiList,
   kelompokList,
   pesertaList,
+  rekap,
 }: {
   kegiatan: KemahKerja;
   aturanList: KemahKerjaAturanPelanggaran[];
-  kejadianList: KemahKerjaKejadianPelanggaran[];
-  alokasiList: KemahKerjaAlokasiHarian[];
   kelompokList: KemahKerjaKelompok[];
   pesertaList: KemahKerjaPeserta[];
+  rekap: RekapKegiatan;
 }) {
-  const hariList = useMemo(() => daftarHariKegiatan(kegiatan), [kegiatan]);
+  const hariList = rekap.hari;
   const [hariKe, setHariKe] = useState(1);
-  const hariAktif = Math.min(hariKe, hariList.length);
-
-  const rekap = useMemo(
-    () =>
-      hitungRekapKegiatan({
-        kegiatan,
-        aturanList,
-        kejadianList,
-        alokasiList,
-        kelompokList,
-        pesertaList,
-      }),
-    [kegiatan, aturanList, kejadianList, alokasiList, kelompokList, pesertaList],
-  );
+  const hariAktif = Math.min(hariKe, hariList.length || 1);
 
   const rekapHari = rekap.hari[hariAktif - 1];
 

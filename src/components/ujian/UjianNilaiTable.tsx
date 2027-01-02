@@ -293,7 +293,7 @@ export function UjianNilaiTable({
           type="search"
           value={search}
           onChange={(event) => cari(event.target.value)}
-          placeholder="Cari nama, NIM, kelompok, plug, atau nilai..."
+          title="Cari nama, NIM, kelompok, plug, atau nilai..."
           containerClassName="w-full sm:w-80"
         />
       </div>
@@ -805,7 +805,7 @@ function NilaiCell({
       onChange={(event) => ubahNilai(event.target.value)}
       onFocus={(event) => event.currentTarget.select()}
       onKeyDown={handleKeyDown}
-      placeholder="-"
+      title={isAngka ? "Contoh: 85" : komponen.label}
       aria-label={komponen.label}
       {...dataSel}
       className={cn(
@@ -935,7 +935,7 @@ function TimerCell({
           }
           navigasiSel(event, totalBaris, totalKolom);
         }}
-        placeholder="00:00"
+        title="Contoh: 00:00"
         aria-label={komponen.label}
         {...dataSel}
         className={cn(

@@ -146,7 +146,7 @@ export function ColumnFilterMenu({
             role="dialog"
             aria-label={`Filter ${label}`}
             style={{ top: posisi.top, left: posisi.left }}
-            className="fixed z-[100] w-72 rounded-(--md-sys-shape-corner-medium) border border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-high) p-2 text-(--md-sys-color-on-surface) shadow-2xl"
+            className="animate-popover-in fixed z-[100] w-72 rounded-(--md-sys-shape-corner-medium) border border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-high) p-2 text-(--md-sys-color-on-surface) shadow-2xl"
           >
             <p className="px-1 pb-1 text-xs font-bold">
               Filter: {label}
@@ -204,7 +204,7 @@ export function ColumnFilterMenu({
               type="search"
               value={cari}
               onChange={(event) => setCari(event.target.value)}
-              placeholder="Cari nilai..."
+              title="Cari nilai..."
               className="w-full rounded-(--md-sys-shape-corner-small) border border-(--md-sys-color-outline) bg-(--md-sys-color-surface) px-2 py-1.5 text-xs text-(--md-sys-color-on-surface) focus:border-(--md-sys-color-primary) focus:outline-none"
             />
 

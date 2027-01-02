@@ -8,7 +8,6 @@ import { Dialog } from "@/components/ui/Dialog";
 import { KemahKerjaFormDialog } from "@/components/kemahKerja/KemahKerjaFormDialog";
 import { STATUS_LABELS } from "@/components/kemahKerja/status";
 import { formatTanggal } from "@/utils/format-date";
-import { hitungDurasiHari } from "@/utils/kemahKerja";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 
 interface Ringkasan {
@@ -56,11 +55,6 @@ export default function KemahKerjaKegiatan() {
       cancelled = true;
     };
   }, [kegiatan.slug, kegiatan.nama, kegiatan.status]);
-
-  const durasiHari = hitungDurasiHari(
-    kegiatan.tanggal_mulai,
-    kegiatan.tanggal_selesai,
-  );
 
   const handleDelete = async () => {
     setIsDeleting(true);
@@ -136,7 +130,7 @@ export default function KemahKerjaKegiatan() {
             <dd className="mt-0.5 text-sm font-semibold text-(--md-sys-color-on-surface)">
               {formatTanggal(kegiatan.tanggal_mulai)} –{" "}
               {formatTanggal(kegiatan.tanggal_selesai)}
-              {durasiHari !== null ? ` (${durasiHari} hari)` : ""}
+              {` (${kegiatan.jumlah_hari} hari)`}
             </dd>
           </div>
           <div className="sm:col-span-2">

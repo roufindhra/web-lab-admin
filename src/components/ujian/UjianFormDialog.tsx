@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { Select, type SelectOption } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Buttons";
 import {
@@ -111,7 +112,7 @@ export function UjianFormDialog({
           label="Nama Ujian"
           value={nama}
           onChange={(event) => setNama(event.target.value)}
-          placeholder="Mis. UAS Praktikum Pengukuran"
+          title="Mis. UAS Praktikum Pengukuran"
           autoFocus
         />
 
@@ -131,11 +132,10 @@ export function UjianFormDialog({
             onValueChange={setPlug}
             options={pilihanPlug}
           />
-          <Input
+          <DatePicker
             label="Tanggal Ujian"
-            type="date"
             value={tanggal}
-            onChange={(event) => setTanggal(event.target.value)}
+            onChange={setTanggal}
           />
           <Select
             label="Status"

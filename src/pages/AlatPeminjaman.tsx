@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/MobileCardList";
 import { MobileSortBar } from "@/components/ui/MobileSortBar";
 import { Input } from "@/components/ui/Input";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { Select } from "@/components/ui/Select";
 import { SortSummary } from "@/components/ui/SortSummary";
 import { SortableTh } from "@/components/ui/SortableTh";
@@ -218,7 +219,7 @@ export default function PeminjamanPage() {
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Cari nama, NIM, keperluan, inventaris..."
+          title="Cari nama, NIM, keperluan, inventaris..."
           containerClassName="w-full sm:w-64"
         />
         <Select
@@ -230,12 +231,11 @@ export default function PeminjamanPage() {
           }}
           containerClassName="w-full sm:w-48"
         />
-        <Input
-          type="date"
+        <DatePicker
           value={dateFrom}
-          onChange={(event) => {
+          onChange={(value) => {
             setPage(1);
-            setDateFrom(event.target.value);
+            setDateFrom(value);
           }}
           containerClassName="w-full sm:w-40"
           title="Dari tanggal"
@@ -243,12 +243,11 @@ export default function PeminjamanPage() {
         <span className="hidden text-(--md-sys-color-on-surface-variant) sm:inline">
           —
         </span>
-        <Input
-          type="date"
+        <DatePicker
           value={dateTo}
-          onChange={(event) => {
+          onChange={(value) => {
             setPage(1);
-            setDateTo(event.target.value);
+            setDateTo(value);
           }}
           containerClassName="w-full sm:w-40"
           title="Sampai tanggal"

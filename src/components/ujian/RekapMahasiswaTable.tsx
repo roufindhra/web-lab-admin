@@ -35,7 +35,7 @@ export function RekapMahasiswaTable({
           type="search"
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
-          placeholder="Cari nama, NIM, kelompok, atau plug..."
+          title="Cari nama, NIM, kelompok, atau plug..."
           containerClassName="w-full sm:w-72"
         />
       </div>

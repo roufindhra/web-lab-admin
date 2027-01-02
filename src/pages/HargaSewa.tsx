@@ -318,7 +318,7 @@ export default function HargaSewaPage() {
             onChange={(event) =>
               setForm({ ...form, nama_alat: event.target.value })
             }
-            placeholder="Harus sama dengan nama grup alat, mis. Total Station"
+            title="Harus sama dengan nama grup alat, mis. Total Station"
           />
 
           <Input

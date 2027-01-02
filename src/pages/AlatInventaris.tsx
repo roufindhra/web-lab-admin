@@ -243,7 +243,7 @@ export default function AlatPage() {
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Cari alat, merk, kode inventaris..."
+          title="Cari alat, merk, kode inventaris..."
           containerClassName="w-full sm:w-64"
         />
         <Select

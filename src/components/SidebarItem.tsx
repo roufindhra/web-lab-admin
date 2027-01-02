@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import { NavLink } from "react-router-dom";
+import { ChevronDown } from "lucide-react";
 import type { MenuItem } from "../layouts/types";
+import { Collapsible } from "./ui/Collapsible";
+import { cn } from "../utils/cn";
 
 interface SidebarItemProps {
   item: MenuItem;
@@ -30,18 +33,25 @@ export const SidebarItem: React.FC<SidebarItemProps> = ({ item }) => {
             onClick={() => setIsOpen(!isOpen)}
             className="flex h-11 w-11 items-center justify-center rounded-full p-1.5 text-xs text-(--md-sys-color-on-surface-variant) transition-colors hover:bg-(--md-sys-color-on-surface)/10 sm:h-8 sm:w-8"
             aria-label={`Toggle ${item.label}`}
+            aria-expanded={isOpen}
           >
-            {isOpen ? "▾" : "▸"}
+            <ChevronDown
+              className={cn(
+                "size-4 transition-transform duration-200",
+                isOpen && "rotate-180",
+              )}
+              aria-hidden="true"
+            />
           </button>
         </div>
 
-        {isOpen && (
+        <Collapsible open={isOpen}>
           <div className="pl-3 mt-1 space-y-1 border-l-2 border-(--md-sys-color-outline-variant)/40 ml-4">
             {item.children.map((child) => (
               <SidebarItem key={child.id} item={child} />
             ))}
           </div>
-        )}
+        </Collapsible>
       </div>
     );
   }

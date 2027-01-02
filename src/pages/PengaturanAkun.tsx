@@ -159,7 +159,7 @@ function HurufMutuCard() {
                     ),
                   )
                 }
-                placeholder="A"
+                title="Contoh: A"
               />
               <Button
                 variant="text"

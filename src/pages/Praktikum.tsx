@@ -554,7 +554,7 @@ export default function PraktikumPage() {
             label="Nama Praktikum"
             value={form.praktikum_label}
             onChange={(event) => handleLabelChange(event.target.value)}
-            placeholder="mis. Praktikum Sistem Geospasial"
+            title="mis. Praktikum Sistem Geospasial"
           />
 
           <Input
@@ -566,7 +566,7 @@ export default function PraktikumPage() {
                 semester: event.target.value,
               }))
             }
-            placeholder="mis. Ganjil 2025/2026"
+            title="mis. Ganjil 2025/2026"
           />
 
           <Checkbox
@@ -632,7 +632,7 @@ export default function PraktikumPage() {
                           ),
                         }))
                       }
-                      placeholder="mis. Plug A"
+                      title="mis. Plug A"
                       containerClassName="w-28"
                     />
                     <Select
@@ -764,7 +764,7 @@ export default function PraktikumPage() {
             type="search"
             value={assignSearch}
             onChange={(event) => setAssignSearch(event.target.value)}
-            placeholder="Cari nama atau NIM..."
+            title="Cari nama atau NIM..."
           />
 
           {(() => {

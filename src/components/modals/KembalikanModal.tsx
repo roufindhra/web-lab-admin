@@ -318,7 +318,7 @@ export default function KembalikanModal({
                               jumlah: e.target.value,
                             })
                           }
-                          placeholder="Jumlah"
+                          title="Contoh: 1"
                           className="w-24 text-xs"
                         />
 
@@ -351,7 +351,7 @@ export default function KembalikanModal({
                                     { komponen: e.target.value },
                                   )
                                 }
-                                placeholder="Komponen"
+                                title="Contoh: Lensa"
                                 className="w-32 shrink-0 text-xs"
                               />
                               <Input
@@ -364,7 +364,7 @@ export default function KembalikanModal({
                                     { keterangan: e.target.value },
                                   )
                                 }
-                                placeholder="Keterangan kerusakan"
+                                title="Contoh: Lensa tergores"
                                 className="flex-1 min-w-0 text-xs"
                               />
                               <button

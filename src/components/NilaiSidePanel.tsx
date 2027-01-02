@@ -5,9 +5,13 @@ import {
   type AssignMahasiswa,
   type Pertemuan,
 } from "@/services";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { Button } from "@/components/ui/Buttons";
 import { Card } from "@/components/ui/Card";
+import { Input } from "@/components/ui/Input";
+import { MobileCard, MobileCardList } from "@/components/ui/MobileCardList";
+import { Collapsible } from "@/components/ui/Collapsible";
 import { SortSummary } from "@/components/ui/SortSummary";
 import { SortableTh } from "@/components/ui/SortableTh";
 import { useTableSort } from "@/hooks/useTableSort";
@@ -63,6 +67,9 @@ export default function NilaiSidePanel({
   );
   const [saveError, setSaveError] = useState<string | null>(null);
   const [loadVersion, setLoadVersion] = useState(0);
+  const [closing, setClosing] = useState(false);
+  const closingRef = useRef(false);
+  const closeTimerRef = useRef<number | null>(null);
 
   const nilaiRef = useRef<NilaiState>({});
   const revisiRef = useRef<Record<string, Record<string, number>>>({});
@@ -355,7 +362,14 @@ export default function NilaiSidePanel({
     await proses;
   };
 
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    };
+  }, []);
+
   const handleClose = async () => {
+    if (closingRef.current) return;
     if (saveTimerRef.current) {
       window.clearTimeout(saveTimerRef.current);
       saveTimerRef.current = null;
@@ -376,7 +390,13 @@ export default function NilaiSidePanel({
       setStatus("error");
       return;
     }
-    onClose();
+
+    closingRef.current = true;
+    setClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      onClose();
+    }, 300);
   };
 
   const handleCellKeyDown = (
@@ -437,13 +457,22 @@ export default function NilaiSidePanel({
   };
 
   return (
-    <div className="fixed inset-0 z-50">
+    <div
+      className={`fixed inset-0 z-50 ${closing ? "pointer-events-none" : ""}`}
+      aria-hidden={closing}
+    >
       <div
-        className="animate-fade-in absolute inset-0 bg-black/40 backdrop-blur-xs"
+        className={`absolute inset-0 bg-black/40 backdrop-blur-xs ${
+          closing ? "animate-fade-out" : "animate-fade-in"
+        }`}
         onClick={() => void handleClose()}
       />
 
-      <div className="animate-slide-in-right absolute inset-y-0 right-0 flex w-full max-w-4xl flex-col bg-(--md-sys-color-surface-container-high) shadow-2xl">
+      <div
+        className={`absolute inset-y-0 right-0 flex w-full max-w-4xl flex-col bg-(--md-sys-color-surface-container-high) shadow-2xl ${
+          closing ? "animate-slide-out-right" : "animate-slide-in-right"
+        }`}
+      >
         <div className="flex items-center justify-between gap-3 border-b border-(--md-sys-color-outline-variant) px-4 py-4 sm:px-6 bg-(--md-sys-color-surface-container-high)">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -539,12 +568,16 @@ export default function NilaiSidePanel({
                           {` · ${item.parameter.length} parameter`}
                         </div>
                       </div>
-                      <span className="text-xs text-(--md-sys-color-on-surface-variant)">
-                        {expandedId === item.id ? "▾" : "▸"}
-                      </span>
+                      <ChevronDown
+                        className={cn(
+                          "size-4 shrink-0 text-(--md-sys-color-on-surface-variant) transition-transform duration-200",
+                          expandedId === item.id && "rotate-180",
+                        )}
+                        aria-hidden="true"
+                      />
                     </button>
 
-                    {expandedId === item.id && (
+                    <Collapsible open={expandedId === item.id}>
                       <div className="border-t border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface)">
                         <div className="px-4 pt-3">
                           <SortSummary
@@ -576,7 +609,7 @@ export default function NilaiSidePanel({
                           ))}
                         </div>
 
-                        <div className="max-h-[55vh] overflow-auto border-y border-(--md-sys-color-outline-variant)">
+                        <div className="hidden max-h-[55vh] overflow-auto border-y border-(--md-sys-color-outline-variant) md:block">
                           <table className="min-w-full border-separate border-spacing-0 text-left text-sm">
                             <thead className="text-xs uppercase text-(--md-sys-color-on-surface-variant)">
                               <tr>
@@ -693,8 +726,55 @@ export default function NilaiSidePanel({
                             </tbody>
                           </table>
                         </div>
+
+                        <MobileCardList className="border-t border-(--md-sys-color-outline-variant) p-3">
+                          {rows.map((student) => (
+                            <MobileCard key={student.id} className="space-y-2">
+                              <div>
+                                <p className="font-semibold text-(--md-sys-color-on-surface)">
+                                  {student.nama}
+                                </p>
+                                <p className="text-xs text-(--md-sys-color-on-surface-variant)">
+                                  NIM {student.nim}
+                                  {student.kelompok ? ` · Kelompok ${student.kelompok}` : ""}
+                                </p>
+                              </div>
+                              <div className="grid grid-cols-2 gap-2">
+                                {item.parameter.map((param) => {
+                                  const raw = getInput(student.id, item.id, param.nama);
+                                  const invalid = isInvalidScore(raw);
+
+                                  return (
+                                    <Input
+                                      key={param.nama}
+                                      label={`${param.nama} (${param.bobot}%)`}
+                                      type="number"
+                                      min={0}
+                                      max={100}
+                                      step={0.5}
+                                      inputMode="decimal"
+                                      disabled={!canEdit}
+                                      value={raw}
+                                      onChange={(event) =>
+                                        setInput(
+                                          student.id,
+                                          item.id,
+                                          param.nama,
+                                          event.target.value,
+                                        )
+                                      }
+                                      className={cn(
+                                        invalid && "border-red-500 focus:ring-red-500",
+                                      )}
+                                    />
+                                  );
+                                })}
+                              </div>
+                            </MobileCard>
+                          ))}
+                        </MobileCardList>
                       </div>
-                    )}
+                    </Collapsible>
                   </Card>
                 );
               })}

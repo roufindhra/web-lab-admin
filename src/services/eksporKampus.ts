@@ -58,12 +58,70 @@ export type SimpanPengaturanEksporResult = Pick<
   "mode" | "bobot" | "mapping"
 >;
 
+export interface DistribusiHuruf {
+  huruf: string;
+  min: number;
+  jumlah: number;
+  persentase: number;
+}
+
+export interface HistogramNilai {
+  label: string;
+  min: number;
+  max: number;
+  jumlah: number;
+}
+
+export interface DistribusiNilai {
+  mode: ModeEkspor;
+  bobot: BobotKampus;
+  mapping: MappingAgenda[];
+  total_mahasiswa: number;
+  dinilai: number;
+  belum_dinilai: number;
+  rata_rata: number | null;
+  median: number | null;
+  nilai_min: number | null;
+  nilai_maks: number | null;
+  distribusi_huruf: DistribusiHuruf[];
+  histogram: HistogramNilai[];
+}
+
+export interface PreviewEksporInput {
+  mode?: ModeEkspor;
+  bobot?: Partial<BobotKampus>;
+  mapping?: MappingAgenda[];
+}
+
 const base = (slug: string) =>
   `/api/admin/praktikum/${encodeURIComponent(slug)}/ekspor-kampus`;
 
 export const eksporKampusService = {
   async pengaturan(slug: string): Promise<PengaturanEksporKampus> {
     return api<PengaturanEksporKampus>(`${base(slug)}/pengaturan`);
+  },
+
+  async distribusi(slug: string): Promise<DistribusiNilai> {
+    const response = await api<{ data: DistribusiNilai }>(
+      `${base(slug)}/distribusi`,
+      { silent: true },
+    );
+    return response.data;
+  },
+
+  async preview(
+    slug: string,
+    input: PreviewEksporInput,
+  ): Promise<DistribusiNilai> {
+    const response = await api<{ data: DistribusiNilai }>(
+      `${base(slug)}/preview`,
+      {
+        method: "POST",
+        silent: true,
+        body: JSON.stringify(input),
+      },
+    );
+    return response.data;
   },
 
   async simpanPengaturan(

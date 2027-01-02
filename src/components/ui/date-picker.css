@@ -1,0 +1,38 @@
+.rdp-admin {
+  --rdp-accent-color: var(--md-sys-color-primary);
+  --rdp-accent-background-color: var(--md-sys-color-primary-container);
+  --rdp-today-color: var(--md-sys-color-primary);
+  --rdp-day-height: 34px;
+  --rdp-day-width: 34px;
+  --rdp-day_button-height: 32px;
+  --rdp-day_button-width: 32px;
+  --rdp-day_button-border-radius: 9999px;
+  --rdp-nav_button-height: 2rem;
+  --rdp-nav_button-width: 2rem;
+  --rdp-nav-height: 2.5rem;
+  --rdp-weekday-padding: 0.35rem 0;
+  --rdp-selected-border: 2px solid var(--md-sys-color-primary);
+  --rdp-disabled-opacity: 0.35;
+  --rdp-outside-opacity: 0.4;
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.75rem;
+}
+
+.rdp-admin .rdp-month_caption {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.rdp-admin .rdp-selected {
+  font-size: inherit;
+}
+
+.rdp-admin .rdp-day_button:hover:not(:disabled) {
+  background-color: var(--md-sys-color-surface-container-high);
+}
+
+.rdp-admin .rdp-selected .rdp-day_button,
+.rdp-admin .rdp-selected .rdp-day_button:hover {
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}

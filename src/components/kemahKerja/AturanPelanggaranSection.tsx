@@ -232,7 +232,7 @@ export default function AturanPelanggaranSection({
               onChange={(event) =>
                 setForm((current) => ({ ...current, kode: event.target.value }))
               }
-              placeholder={form.sesi === "pengukuran" ? "L.1" : "P.1"}
+              title={form.sesi === "pengukuran" ? "L.1" : "P.1"}
             />
           </div>
           <Input
@@ -241,7 +241,7 @@ export default function AturanPelanggaranSection({
             onChange={(event) =>
               setForm((current) => ({ ...current, nama: event.target.value }))
             }
-            placeholder="Contoh: Safety"
+            title="Contoh: Safety"
           />
           <Input
             label="Bobot Maksimum Pengurangan (%)"
@@ -253,7 +253,7 @@ export default function AturanPelanggaranSection({
             onChange={(event) =>
               setForm((current) => ({ ...current, bobot: event.target.value }))
             }
-            placeholder="Contoh: 5"
+            title="Contoh: 5"
           />
           <p className="text-[11px] text-(--md-sys-color-on-surface-variant)">
             Tingkat 1 = 20%, 2 = 40%, 3 = 60%, 4 = 80%, 5 = 100% dari bobot ini.

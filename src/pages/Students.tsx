@@ -428,7 +428,7 @@ export default function Students() {
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Cari nama atau NIM..."
+          title="Cari nama atau NIM..."
           containerClassName="w-full sm:w-64"
         />
         <Input
@@ -438,7 +438,7 @@ export default function Students() {
             setPage(1);
             setAngkatan(event.target.value);
           }}
-          placeholder="Angkatan"
+          title="Contoh: 2024"
           containerClassName="w-full sm:w-32"
         />
         <Select

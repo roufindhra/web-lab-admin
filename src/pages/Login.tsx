@@ -164,7 +164,7 @@ export default function Login() {
                 type="text"
                 inputMode="numeric"
                 autoComplete="username"
-                placeholder="NIP / NIM"
+                title="Contoh: 1234567890"
                 value={nomorInduk}
                 onChange={(e) => setNomorInduk(e.target.value)}
                 hasError={Boolean(error)}
@@ -178,7 +178,7 @@ export default function Login() {
                 icon={<Lock />}
                 type="password"
                 autoComplete="current-password"
-                placeholder="Masukkan kata sandi"
+                title="Masukkan kata sandi"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 hasError={Boolean(error)}

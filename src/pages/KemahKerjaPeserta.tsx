@@ -2,12 +2,11 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import {
   kemahKerjaService,
   mahasiswaService,
-  type KemahKerjaAlokasiHarian,
   type KemahKerjaAturanPelanggaran,
-  type KemahKerjaKejadianPelanggaran,
   type KemahKerjaKelompok,
   type KemahKerjaPeserta,
   type Mahasiswa,
+  type RekapKegiatan,
 } from "@/services";
 import { useKemahKerjaOutlet } from "@/hooks/useKemahKerjaOutlet";
 import { ActionIconButton } from "@/components/ui/ActionIconButton";
@@ -25,7 +24,6 @@ import {
 } from "@/components/ui/MobileCardList";
 import { Select } from "@/components/ui/Select";
 import KemahKerjaKelompokModal from "@/components/kemahKerja/KemahKerjaKelompokModal";
-import { hitungRekapKegiatan } from "@/utils/kemahKerja";
 
 function formatNilai(nilai: number): string {
   return nilai.toLocaleString("id-ID", { maximumFractionDigits: 2 });
@@ -57,10 +55,7 @@ export default function KemahKerjaPeserta() {
   const [pesertaList, setPesertaList] = useState<KemahKerjaPeserta[]>([]);
   const [kelompokList, setKelompokList] = useState<KemahKerjaKelompok[]>([]);
   const [aturanList, setAturanList] = useState<KemahKerjaAturanPelanggaran[]>([]);
-  const [kejadianList, setKejadianList] = useState<
-    KemahKerjaKejadianPelanggaran[]
-  >([]);
-  const [alokasiList, setAlokasiList] = useState<KemahKerjaAlokasiHarian[]>([]);
+  const [rekap, setRekap] = useState<RekapKegiatan | null>(null);
   const [mahasiswaList, setMahasiswaList] = useState<Mahasiswa[]>([]);
   const [mahasiswaError, setMahasiswaError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -88,16 +83,14 @@ export default function KemahKerjaPeserta() {
       kemahKerjaService.listPeserta(kegiatan.slug),
       kemahKerjaService.listKelompok(kegiatan.slug),
       kemahKerjaService.listAturan(kegiatan.slug),
-      kemahKerjaService.listKejadian(kegiatan.slug),
-      kemahKerjaService.listAlokasi(kegiatan.slug),
+      kemahKerjaService.getRekap(kegiatan.slug),
     ])
-      .then(([peserta, kelompok, aturan, kejadian, alokasi]) => {
+      .then(([peserta, kelompok, aturan, rekapData]) => {
         if (cancelled) return;
         setPesertaList(peserta);
         setKelompokList(kelompok);
         setAturanList(aturan);
-        setKejadianList(kejadian);
-        setAlokasiList(alokasi);
+        setRekap(rekapData);
       })
       .catch(() => {
         // Error ditangani modal global.
@@ -198,19 +191,6 @@ export default function KemahKerjaPeserta() {
         ),
       }));
   }, [pesertaList, kelompokList]);
-
-  const rekap = useMemo(
-    () =>
-      hitungRekapKegiatan({
-        kegiatan,
-        aturanList,
-        kejadianList,
-        alokasiList,
-        kelompokList,
-        pesertaList,
-      }),
-    [kegiatan, aturanList, kejadianList, alokasiList, kelompokList, pesertaList],
-  );
 
   const openAdd = () => {
     setAddAngkatan(String(kegiatan.angkatan));
@@ -398,7 +378,7 @@ export default function KemahKerjaPeserta() {
                         </td>
                       </tr>
                       {group.peserta.map((peserta) => {
-                        const ringkasan = rekap.akhir[peserta.mahasiswa_id];
+                        const ringkasan = rekap?.akhir?.[peserta.mahasiswa_id];
                         return (
                           <tr
                             key={peserta.id}
@@ -468,7 +448,7 @@ export default function KemahKerjaPeserta() {
                   </span>
                 </div>
                 {group.peserta.map((peserta) => {
-                  const ringkasan = rekap.akhir[peserta.mahasiswa_id];
+                  const ringkasan = rekap?.akhir?.[peserta.mahasiswa_id];
                   return (
                     <MobileCard key={peserta.id}>
                       <p className="font-semibold text-(--md-sys-color-on-surface)">
@@ -541,7 +521,7 @@ export default function KemahKerjaPeserta() {
                 setIsLoadingMahasiswa(true);
                 setSelectedIds(new Set());
               }}
-              placeholder="2024"
+              title="Contoh: 2024"
             />
             <p className="mt-1 text-xs text-(--md-sys-color-on-surface-variant)">
               Menampilkan mahasiswa aktif dari angkatan yang dipilih.
@@ -568,7 +548,7 @@ export default function KemahKerjaPeserta() {
             <>
               <Input
                 aria-label="Cari mahasiswa"
-                placeholder="Cari nama atau NIM..."
+                title="Cari nama atau NIM..."
                 value={addSearch}
                 onChange={(event) => setAddSearch(event.target.value)}
               />

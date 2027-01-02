@@ -133,7 +133,7 @@ export default function AlatLogPage() {
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Cari id log, inventaris, PIC..."
+          title="Cari id log, inventaris, PIC..."
           containerClassName="w-full sm:w-64"
         />
         <Select

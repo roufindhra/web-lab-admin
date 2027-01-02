@@ -12,6 +12,8 @@ import { useAdminAuth } from '@/contexts/AdminAuthContext'
 import { usePraktikumOutlet } from '@/hooks/usePraktikumOutlet'
 import { Button } from '@/components/ui/Buttons'
 import { Card } from '@/components/ui/Card'
+import { Collapsible } from '@/components/ui/Collapsible'
+import { ChevronDown } from 'lucide-react'
 import {
   MobileCard,
   MobileCardList,
@@ -176,11 +178,17 @@ export default function PraktikumHarian() {
                     >
                       {expandedPlug === jadwal.plug ? 'Sembunyikan' : 'Lihat'} Mahasiswa
                       {jadwal.mahasiswa_count ? ` (${jadwal.mahasiswa_count})` : ''}
+                      <ChevronDown
+                        className={`size-3.5 transition-transform duration-200 ${
+                          expandedPlug === jadwal.plug ? 'rotate-180' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
                     </Button>
                   </div>
                 </div>
 
-                {expandedPlug === jadwal.plug && (
+                <Collapsible open={expandedPlug === jadwal.plug}>
                   <div className="border-t border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-low) p-4">
                     {isLoadingMahasiswa ? (
                       <p className="py-4 text-center text-xs text-(--md-sys-color-on-surface-variant)">
@@ -309,7 +317,7 @@ export default function PraktikumHarian() {
                       </div>
                     )}
                   </div>
-                )}
+                </Collapsible>
               </Card>
             ))}
           </div>

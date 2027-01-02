@@ -6,6 +6,7 @@ import {
   type KemahKerjaKejadianPelanggaran,
   type KemahKerjaKelompok,
   type KemahKerjaPeserta,
+  type RekapKegiatan,
 } from "@/services";
 import { useKemahKerjaOutlet } from "@/hooks/useKemahKerjaOutlet";
 import AturanPelanggaranSection from "@/components/kemahKerja/AturanPelanggaranSection";
@@ -30,6 +31,7 @@ export default function KemahKerjaPenilaian() {
   const [alokasiList, setAlokasiList] = useState<KemahKerjaAlokasiHarian[]>([]);
   const [kelompokList, setKelompokList] = useState<KemahKerjaKelompok[]>([]);
   const [pesertaList, setPesertaList] = useState<KemahKerjaPeserta[]>([]);
+  const [rekap, setRekap] = useState<RekapKegiatan | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
   const [subTab, setSubTab] = useState<SubTab>("aturan");
@@ -43,14 +45,16 @@ export default function KemahKerjaPenilaian() {
       kemahKerjaService.listAlokasi(kegiatan.slug),
       kemahKerjaService.listKelompok(kegiatan.slug),
       kemahKerjaService.listPeserta(kegiatan.slug),
+      kemahKerjaService.getRekap(kegiatan.slug),
     ])
-      .then(([aturan, kejadian, alokasi, kelompok, peserta]) => {
+      .then(([aturan, kejadian, alokasi, kelompok, peserta, rekapData]) => {
         if (cancelled) return;
         setAturanList(aturan);
         setKejadianList(kejadian);
         setAlokasiList(alokasi);
         setKelompokList(kelompok);
         setPesertaList(peserta);
+        setRekap(rekapData);
       })
       .catch(() => {
         // Error ditangani modal global.
@@ -98,7 +102,7 @@ export default function KemahKerjaPenilaian() {
       </div>
 
       <div className="chrome-tab-panel">
-        {isLoading ? (
+        {isLoading || rekap === null ? (
           <p className="text-sm text-(--md-sys-color-on-surface-variant)">
             Memuat...
           </p>
@@ -116,16 +120,16 @@ export default function KemahKerjaPenilaian() {
             alokasiList={alokasiList}
             kelompokList={kelompokList}
             pesertaList={pesertaList}
+            rekap={rekap}
             onChanged={reload}
           />
         ) : (
           <RekapNilaiSection
             kegiatan={kegiatan}
             aturanList={aturanList}
-            kejadianList={kejadianList}
-            alokasiList={alokasiList}
             kelompokList={kelompokList}
             pesertaList={pesertaList}
+            rekap={rekap}
           />
         )}
       </div>

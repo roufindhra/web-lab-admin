@@ -322,7 +322,7 @@ function DaftarTugas({ slug }: { slug?: string }) {
                 search: event.target.value,
               }))
             }
-            placeholder="Nama atau deskripsi..."
+            title="Nama atau deskripsi..."
           />
           <Select
             label="Jenis"

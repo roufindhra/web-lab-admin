@@ -115,6 +115,19 @@ html, body {
   animation: slide-in-right 0.3s ease-out;
 }
 
+@keyframes slide-out-right {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.animate-slide-out-right {
+  animation: slide-out-right 0.3s ease-in forwards;
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -126,6 +139,28 @@ html, body {
 
 .animate-fade-in {
   animation: fade-in 0.2s ease-out;
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.animate-fade-out {
+  animation: fade-out 0.2s ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-slide-in-right,
+  .animate-slide-out-right,
+  .animate-fade-in,
+  .animate-fade-out {
+    animation-duration: 0.01ms;
+  }
 }
 
 /* Excel-like cells: remove native number spinners. */
@@ -234,4 +269,26 @@ html, body {
 /* Panel konten menyatu dengan tab aktif (tanpa border pemisah). */
 .chrome-tab-panel {
   padding-top: 1.25rem;
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-popover-in {
+  animation: popover-in 0.15s ease-out;
+  transform-origin: top left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-popover-in {
+    animation: none;
+  }
 }

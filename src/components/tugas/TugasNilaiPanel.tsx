@@ -15,7 +15,6 @@ import {
 import { getFormErrorMessages } from "@/utils/errors";
 import { formatTanggal } from "@/utils/format-date";
 import {
-  hitungTotalTugas,
   LABEL_CAKUPAN_TUGAS,
   LABEL_JENIS_TUGAS,
   LABEL_MODE_PENILAIAN,
@@ -129,20 +128,6 @@ function bangunDraft(
   }
 
   return draft;
-}
-
-function totalDariDraft(
-  parameter: ApiTugas["parameter"],
-  values: Record<string, string> | undefined,
-): number | null {
-  const parsed: Record<string, number | null> = {};
-
-  for (const param of parameter) {
-    const raw = (values?.[param.nama] ?? "").trim().replace(",", ".");
-    parsed[param.nama] = raw === "" ? null : Number(raw);
-  }
-
-  return hitungTotalTugas(parameter, parsed);
 }
 
 function formatSkor(value: number | null): string {
@@ -646,7 +631,7 @@ export function TugasNilaiPanel({
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Nama atau NIM..."
+            title="Nama atau NIM..."
             disabled={rows.length === 0}
           />
         </div>
@@ -709,10 +694,7 @@ export function TugasNilaiPanel({
               </thead>
               <tbody className="divide-y divide-(--md-sys-color-outline-variant)">
                 {entitasTampil.map((item) => {
-                  const total = totalDariDraft(
-                    tugas.parameter,
-                    draft.nilai[item.key],
-                  );
+                  const total = item.anggota[0]?.total ?? null;
 
                   return (
                     <tr
@@ -763,10 +745,7 @@ export function TugasNilaiPanel({
 
           <MobileCardList>
             {entitasTampil.map((item) => {
-              const total = totalDariDraft(
-                tugas.parameter,
-                draft.nilai[item.key],
-              );
+              const total = item.anggota[0]?.total ?? null;
 
               return (
                 <MobileCard key={item.key} className="space-y-3">
@@ -881,7 +860,7 @@ export function TugasNilaiPanel({
                           onChange={(event) =>
                             ubahCatatan(item.key, event.target.value)
                           }
-                          placeholder="Catatan (opsional)"
+                          title="Contoh: Perlu perbaikan format"
                           className="w-full rounded-(--md-sys-shape-corner-small) border border-(--md-sys-color-outline) bg-(--md-sys-color-surface) px-2 py-1.5 text-sm text-(--md-sys-color-on-surface) focus:border-(--md-sys-color-primary) focus:outline-none focus:ring-1 focus:ring-(--md-sys-color-primary)"
                         />
                       </td>

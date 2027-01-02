@@ -440,7 +440,7 @@ export default function KelompokModal({
                 applyGroups();
               }
             }}
-            placeholder="mis. 4, 5, 6"
+            title="mis. 4, 5, 6"
             containerClassName="flex-1"
           />
           <Button

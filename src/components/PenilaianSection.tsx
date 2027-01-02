@@ -14,6 +14,7 @@ import { ActionIconButton } from "@/components/ui/ActionIconButton";
 import { Card } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { Select } from "@/components/ui/Select";
 import {
   MobileActions,
@@ -444,21 +445,19 @@ export default function PenilaianSection({
                 setForm((c) => ({ ...c, bobot: event.target.value }))
               }
             />
-            <Input
+            <DatePicker
               label="Tanggal Mulai"
-              type="date"
               value={form.tanggal_mulai}
-              onChange={(event) =>
-                setForm((c) => ({ ...c, tanggal_mulai: event.target.value }))
+              onChange={(value) =>
+                setForm((c) => ({ ...c, tanggal_mulai: value }))
               }
             />
-            <Input
+            <DatePicker
               label="Tanggal Selesai"
-              type="date"
               min={form.tanggal_mulai || undefined}
               value={form.tanggal_selesai}
-              onChange={(event) =>
-                setForm((c) => ({ ...c, tanggal_selesai: event.target.value }))
+              onChange={(value) =>
+                setForm((c) => ({ ...c, tanggal_selesai: value }))
               }
             />
           </div>
@@ -531,7 +530,7 @@ export default function PenilaianSection({
                         ),
                       }))
                     }
-                    placeholder="mis. kehadiran"
+                    title="mis. kehadiran"
                     containerClassName="min-w-40 flex-1"
                   />
                   <Input
@@ -547,7 +546,7 @@ export default function PenilaianSection({
                         ),
                       }))
                     }
-                    placeholder="%"
+                    title="Contoh: 20"
                     containerClassName="w-20"
                   />
                   <Select
