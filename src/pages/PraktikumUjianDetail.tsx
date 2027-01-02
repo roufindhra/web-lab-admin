@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
+  ApiError,
   praktikumService,
   ujianService,
   type ApiUjian,
@@ -45,6 +46,17 @@ const STATUS_TONE: Record<UjianStatus, BadgeTone> = {
   draft: 'neutral',
   aktif: 'success',
   selesai: 'info',
+}
+
+function simpanRevisiSheet(
+  target: Map<string, number>,
+  sheet: SheetResponse,
+): void {
+  for (const section of sheet.sections) {
+    for (const row of section.baris) {
+      target.set(`${section.cakupan}:${row.key}`, row.revisi ?? 0)
+    }
+  }
 }
 
 type Tab = 'form' | 'nilai' | 'rekap'
@@ -94,6 +106,8 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
   })
   const [sheetVersion, setSheetVersion] = useState(0)
   const [isSaving, setIsSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [pernahSimpan, setPernahSimpan] = useState(false)
 
   const [rekap, setRekap] = useState<RekapRow[]>([])
   const [rekapSearch, setRekapSearch] = useState('')
@@ -104,6 +118,7 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
   const sheetSeq = useRef(0)
   const examSeq = useRef(0)
   const changesRef = useRef(new Map<string, PerubahanNilai>())
+  const revisiRef = useRef(new Map<string, number>())
   const saveTimerRef = useRef<number | null>(null)
   const savingRef = useRef(false)
   const saveSeq = useRef(0)
@@ -186,7 +201,11 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
       ujianService
         .sheet(slug, examId, sheetParams)
         .then((result) => {
-          if (!cancelled && seq === sheetSeq.current) setSheet(result)
+          if (cancelled || seq !== sheetSeq.current) return
+          simpanRevisiSheet(revisiRef.current, result)
+          if (changesRef.current.size === 0 && !savingRef.current) {
+            setSheet(result)
+          }
         })
         .catch(() => {
           // Error sudah ditampilkan otomatis di modal global.
@@ -237,13 +256,18 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
   const flushNilai = async () => {
     if (!slug || !examRef.current || savingRef.current) return
 
-    const perubahan = [...changesRef.current.values()]
+    const perubahan = [...changesRef.current.values()].map((item) => ({
+      ...item,
+      revisi: revisiRef.current.get(`${item.cakupan}:${item.entitas}`) ?? 0,
+    }))
     if (perubahan.length === 0) return
 
     changesRef.current.clear()
     savingRef.current = true
     setIsSaving(true)
+    setSaveError(null)
     const seq = ++saveSeq.current
+    let gagal = false
 
     try {
       const result = await ujianService.saveNilai(
@@ -253,17 +277,40 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
         paramsRef.current,
       )
 
+      simpanRevisiSheet(revisiRef.current, result)
+      setPernahSimpan(true)
+
       if (seq === saveSeq.current && changesRef.current.size === 0) {
         setSheet(result)
         setRekapVersion((current) => current + 1)
       }
-    } catch {
-      // Error sudah ditampilkan otomatis di modal global.
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        changesRef.current.clear()
+        if (saveTimerRef.current) {
+          window.clearTimeout(saveTimerRef.current)
+          saveTimerRef.current = null
+        }
+        setSaveError(
+          'Nilai ujian sudah diubah pengguna lain. Data terbaru dimuat, silakan periksa kembali.',
+        )
+        setSheetVersion((current) => current + 1)
+        setRekapVersion((current) => current + 1)
+      } else {
+        gagal = true
+        for (const item of perubahan) {
+          const key = `${item.cakupan}:${item.entitas}:${item.komponen}`
+          if (!changesRef.current.has(key)) {
+            changesRef.current.set(key, item)
+          }
+        }
+        setSaveError('Gagal menyimpan nilai. Perubahan akan dicoba lagi.')
+      }
     } finally {
       savingRef.current = false
       setIsSaving(false)
 
-      if (changesRef.current.size > 0) {
+      if (!gagal && changesRef.current.size > 0) {
         saveTimerRef.current = window.setTimeout(() => {
           saveTimerRef.current = null
           void flushNilai()
@@ -307,6 +354,7 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
       entitas,
       komponen: key,
       nilai: value === '' ? null : value,
+      revisi: revisiRef.current.get(`${cakupan}:${entitas}`) ?? 0,
     })
 
     if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current)
@@ -318,16 +366,21 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
 
   useEffect(() => {
     const perubahan = changesRef.current
+    const revisiMap = revisiRef.current
 
     return () => {
       if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current)
 
       if (slug && examRef.current && perubahan.size > 0) {
+        const terkirim = [...perubahan.values()].map((item) => ({
+          ...item,
+          revisi: revisiMap.get(`${item.cakupan}:${item.entitas}`) ?? 0,
+        }))
         void ujianService
           .saveNilai(
             slug,
             examRef.current.id,
-            [...perubahan.values()],
+            terkirim,
             paramsRef.current,
           )
           .catch(() => {
@@ -336,6 +389,21 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
       }
     }
   }, [slug])
+
+  useEffect(() => {
+    const segarkan = () => {
+      if (
+        changesRef.current.size === 0 &&
+        !savingRef.current &&
+        !document.hidden
+      ) {
+        setSheetVersion((current) => current + 1)
+      }
+    }
+
+    window.addEventListener('focus', segarkan)
+    return () => window.removeEventListener('focus', segarkan)
+  }, [])
 
   const simpanExam = useCallback(
     async (patch: Partial<UjianInput>) => {
@@ -629,6 +697,11 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
                 Menyimpan nilai...
               </span>
             )}
+            {!isSaving && saveError === null && pernahSimpan && (
+              <span className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                Tersimpan otomatis
+              </span>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
@@ -675,6 +748,19 @@ function Workspace({ slug, ujianId }: { slug?: string; ujianId?: string }) {
           Edit Info
         </Button>
       </div>
+
+      {saveError && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">
+          <span>{saveError}</span>
+          <Button
+            variant="outlined"
+            size="sm"
+            onClick={() => void flushNilai()}
+          >
+            Coba Lagi
+          </Button>
+        </div>
+      )}
 
       {terkunci && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">

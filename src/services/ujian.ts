@@ -41,6 +41,7 @@ export interface SheetRow {
   kelompok: string | null;
   plug: string | null;
   nilai: Record<string, string | boolean>;
+  revisi: number;
   tampilan: Record<string, string>;
   subtotal: number | null;
   status: "lulus" | "gagal" | "belum";
@@ -89,6 +90,7 @@ export interface PerubahanNilai {
   entitas: string;
   komponen: string;
   nilai: string | boolean | null;
+  revisi?: number | null;
 }
 
 export interface ApiUjianTemplate {
@@ -170,6 +172,7 @@ export const ujianService = {
   ): Promise<SheetResponse> {
     return api<SheetResponse>(`${base(slug)}/${id}/nilai`, {
       method: "PUT",
+      silent: true,
       body: JSON.stringify({
         perubahan,
         search: params.search,

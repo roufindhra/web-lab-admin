@@ -1,5 +1,6 @@
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
+  ApiError,
   praktikumService,
   type AssignMahasiswa,
   type Pertemuan,
@@ -21,13 +22,18 @@ interface PraktikumInfo {
 
 // mahasiswaId -> pertemuanId -> nama parameter -> nilai mentah (string agar enak diketik)
 type NilaiState = Record<string, Record<string, Record<string, string>>>;
+type PendingEntry = {
+  mahasiswaId: number;
+  pertemuanId: number;
+  params: Set<string>;
+};
 
 const STICKY_HEADER_BG = "bg-(--md-sys-color-surface-container-high)";
 const STICKY_BODY_BG = "bg-(--md-sys-color-surface)";
 
 function isInvalidScore(raw: string): boolean {
   if (raw.trim() === "") return false;
-  const value = Number(raw);
+  const value = Number(raw.replace(",", "."));
   return !Number.isFinite(value) || value < 0 || value > 100;
 }
 
@@ -52,8 +58,19 @@ export default function NilaiSidePanel({
     pertemuan[0]?.id ?? null,
   );
   const [isLoading, setIsLoading] = useState(true);
-  const [savingId, setSavingId] = useState<number | null>(null);
-  const [savedId, setSavedId] = useState<number | null>(null);
+  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">(
+    "idle",
+  );
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [loadVersion, setLoadVersion] = useState(0);
+
+  const nilaiRef = useRef<NilaiState>({});
+  const revisiRef = useRef<Record<string, Record<string, number>>>({});
+  const pendingRef = useRef<Map<string, PendingEntry>>(new Map());
+  const saveTimerRef = useRef<number | null>(null);
+  const savingRef = useRef(false);
+  const inFlightRef = useRef<Promise<void> | null>(null);
+
   const { sorts, toggleSort, removeSort, resetSort } = useTableSort({
     column: "nim",
     direction: "asc",
@@ -71,20 +88,42 @@ export default function NilaiSidePanel({
         setStudents(studentList);
 
         const matrix: NilaiState = {};
+        const revisiMatrix: Record<string, Record<string, number>> = {};
+
         for (const row of nilaiList) {
+          const mahasiswaKey = String(row.mahasiswa_id);
           for (const [pertemuanId, values] of Object.entries(row.nilai)) {
             for (const [param, value] of Object.entries(values)) {
-              matrix[String(row.mahasiswa_id)] ??= {};
-              matrix[String(row.mahasiswa_id)][pertemuanId] ??= {};
-              matrix[String(row.mahasiswa_id)][pertemuanId][param] =
-                String(value);
+              matrix[mahasiswaKey] ??= {};
+              matrix[mahasiswaKey][pertemuanId] ??= {};
+              matrix[mahasiswaKey][pertemuanId][param] = String(value);
             }
           }
+          for (const [pertemuanId, revisi] of Object.entries(row.revisi ?? {})) {
+            revisiMatrix[mahasiswaKey] ??= {};
+            revisiMatrix[mahasiswaKey][pertemuanId] = Number(revisi) || 0;
+          }
         }
+
+        pendingRef.current.clear();
+        if (saveTimerRef.current) {
+          window.clearTimeout(saveTimerRef.current);
+          saveTimerRef.current = null;
+        }
+        nilaiRef.current = matrix;
         setNilai(matrix);
+        revisiRef.current = revisiMatrix;
+        setStatus("idle");
       })
-      .catch(() => {
-        // Error sudah ditampilkan otomatis di modal global.
+      .catch((err) => {
+        if (cancelled) return;
+        // Error ditampilkan modal global; state lokal sebagai fallback.
+        setSaveError(
+          err instanceof ApiError
+            ? err.message
+            : "Gagal memuat nilai pertemuan.",
+        );
+        setStatus("error");
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false);
@@ -93,13 +132,29 @@ export default function NilaiSidePanel({
     return () => {
       cancelled = true;
     };
-  }, [praktikum.id, praktikum.slug, plug]);
+  }, [praktikum.id, praktikum.slug, plug, loadVersion]);
+
+  useEffect(() => {
+    const segarkan = () => {
+      if (
+        pendingRef.current.size === 0 &&
+        !savingRef.current &&
+        !document.hidden
+      ) {
+        setLoadVersion((value) => value + 1);
+      }
+    };
+
+    window.addEventListener("focus", segarkan);
+    return () => window.removeEventListener("focus", segarkan);
+  }, []);
 
   const getInput = (
     mahasiswaId: number,
     pertemuanId: number,
     param: string,
-  ): string => nilai[String(mahasiswaId)]?.[String(pertemuanId)]?.[param] ?? "";
+  ): string =>
+    nilai[String(mahasiswaId)]?.[String(pertemuanId)]?.[param] ?? "";
 
   const sortedStudentsFor = (item: Pertemuan): AssignMahasiswa[] =>
     sortRows(students, sorts, (student, column) => {
@@ -113,49 +168,215 @@ export default function NilaiSidePanel({
       return null;
     });
 
+  const jadwalkanSimpan = () => {
+    if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = window.setTimeout(() => {
+      saveTimerRef.current = null;
+      void flushSave();
+    }, 450);
+  };
+
   const setInput = (
     mahasiswaId: number,
     pertemuanId: number,
     param: string,
     value: string,
   ) => {
-    setNilai((current) => ({
-      ...current,
-      [String(mahasiswaId)]: {
-        ...current[String(mahasiswaId)],
-        [String(pertemuanId)]: {
-          ...current[String(mahasiswaId)]?.[String(pertemuanId)],
+    const mahasiswaKey = String(mahasiswaId);
+    const pertemuanKey = String(pertemuanId);
+    const next: NilaiState = {
+      ...nilaiRef.current,
+      [mahasiswaKey]: {
+        ...nilaiRef.current[mahasiswaKey],
+        [pertemuanKey]: {
+          ...nilaiRef.current[mahasiswaKey]?.[pertemuanKey],
           [param]: value,
         },
       },
-    }));
+    };
+
+    nilaiRef.current = next;
+    setNilai(next);
+
+    const rowKey = `${mahasiswaId}:${pertemuanId}`;
+    const entry = pendingRef.current.get(rowKey) ?? {
+      mahasiswaId,
+      pertemuanId,
+      params: new Set<string>(),
+    };
+    entry.params.add(param);
+    pendingRef.current.set(rowKey, entry);
+    setStatus("saving");
+    setSaveError(null);
+    jadwalkanSimpan();
   };
 
-  const handleSave = (item: Pertemuan) => {
-    const payload: Record<string, Record<string, number | null>> = {};
+  const flushSave = async (): Promise<void> => {
+    if (!canEdit) return;
 
-    for (const student of students) {
-      const values: Record<string, number | null> = {};
-      for (const param of item.parameter) {
-        const raw = getInput(student.id, item.id, param.nama).trim();
-        values[param.nama] = raw === "" ? null : Number(raw);
-      }
-      payload[String(student.id)] = values;
+    if (savingRef.current) {
+      if (inFlightRef.current) await inFlightRef.current;
+      if (pendingRef.current.size === 0) return;
     }
 
-    setSavingId(item.id);
-    setSavedId(null);
+    if (pendingRef.current.size === 0) return;
+    if (saveTimerRef.current) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
 
-    praktikumService
-      .saveNilaiPlug(praktikum.slug, plug, item.id, payload)
-      .then(() => {
-        setSavedId(item.id);
+    const entries = Array.from(pendingRef.current.values());
+    pendingRef.current.clear();
+
+    const perPertemuan = new Map<
+      number,
+      {
+        nilai: Record<string, Record<string, number | null>>;
+        revisi: Record<string, number>;
+      }
+    >();
+    let pesanInvalid: string | null = null;
+
+    for (const entry of entries) {
+      const mahasiswaKey = String(entry.mahasiswaId);
+      const pertemuanKey = String(entry.pertemuanId);
+      const group = perPertemuan.get(entry.pertemuanId) ?? {
+        nilai: {},
+        revisi: {},
+      };
+      const values: Record<string, number | null> = {};
+
+      for (const param of entry.params) {
+        const raw = (
+          nilaiRef.current[mahasiswaKey]?.[pertemuanKey]?.[param] ?? ""
+        )
+          .trim()
+          .replace(",", ".");
+
+        if (raw === "") {
+          values[param] = null;
+          continue;
+        }
+
+        if (isInvalidScore(raw)) {
+          pesanInvalid = "Ada nilai yang tidak valid (harus 0-100). Perbaiki sebelum disimpan.";
+          continue;
+        }
+
+        values[param] = Number(raw);
+      }
+
+      if (Object.keys(values).length === 0) continue;
+
+      group.nilai[mahasiswaKey] = values;
+      group.revisi[mahasiswaKey] =
+        revisiRef.current[mahasiswaKey]?.[pertemuanKey] ?? 0;
+      perPertemuan.set(entry.pertemuanId, group);
+    }
+
+    if (pesanInvalid) setSaveError(pesanInvalid);
+
+    if (perPertemuan.size === 0) {
+      if (pesanInvalid) {
+        setStatus("error");
+      } else {
+        setStatus("saved");
+        setSaveError(null);
+      }
+      return;
+    }
+
+    savingRef.current = true;
+    setStatus("saving");
+    let gagal = false;
+
+    const proses = (async () => {
+      try {
+        for (const [pertemuanId, payload] of perPertemuan.entries()) {
+          const revisiBaru = await praktikumService.saveNilaiPlug(
+            praktikum.slug,
+            plug,
+            pertemuanId,
+            payload.nilai,
+            payload.revisi,
+          );
+
+          for (const [mahasiswaKey, revisi] of Object.entries(revisiBaru)) {
+            revisiRef.current[mahasiswaKey] ??= {};
+            revisiRef.current[mahasiswaKey][String(pertemuanId)] =
+              Number(revisi) || 0;
+          }
+        }
+
+        setStatus(pesanInvalid ? "error" : "saved");
+        if (!pesanInvalid) setSaveError(null);
         onSaved();
-      })
-      .catch(() => {
-        // Error sudah ditampilkan otomatis di modal global.
-      })
-      .finally(() => setSavingId(null));
+      } catch (err) {
+        gagal = true;
+
+        if (err instanceof ApiError && err.status === 409) {
+          pendingRef.current.clear();
+          if (saveTimerRef.current) {
+            window.clearTimeout(saveTimerRef.current);
+            saveTimerRef.current = null;
+          }
+          setSaveError(
+            "Nilai pertemuan sudah diubah pengguna lain. Data terbaru dimuat, silakan periksa kembali.",
+          );
+          setStatus("error");
+          setIsLoading(true);
+          setLoadVersion((value) => value + 1);
+        } else {
+          for (const entry of entries) {
+            const rowKey = `${entry.mahasiswaId}:${entry.pertemuanId}`;
+            const existing = pendingRef.current.get(rowKey) ?? {
+              mahasiswaId: entry.mahasiswaId,
+              pertemuanId: entry.pertemuanId,
+              params: new Set<string>(),
+            };
+            for (const param of entry.params) existing.params.add(param);
+            pendingRef.current.set(rowKey, existing);
+          }
+          setSaveError(
+            "Gagal menyimpan nilai. Perubahan akan dikirim ulang, atau klik Coba Lagi.",
+          );
+          setStatus("error");
+        }
+      } finally {
+        savingRef.current = false;
+        inFlightRef.current = null;
+        if (!gagal && pendingRef.current.size > 0) {
+          jadwalkanSimpan();
+        }
+      }
+    })();
+
+    inFlightRef.current = proses;
+    await proses;
+  };
+
+  const handleClose = async () => {
+    if (saveTimerRef.current) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    if (savingRef.current && inFlightRef.current) {
+      await inFlightRef.current;
+    }
+    if (pendingRef.current.size > 0) {
+      await flushSave();
+    }
+    if (savingRef.current && inFlightRef.current) {
+      await inFlightRef.current;
+    }
+    if (pendingRef.current.size > 0) {
+      setSaveError(
+        "Masih ada nilai yang belum tersimpan. Periksa nilai lalu klik Coba Lagi.",
+      );
+      setStatus("error");
+      return;
+    }
+    onClose();
   };
 
   const handleCellKeyDown = (
@@ -219,21 +440,33 @@ export default function NilaiSidePanel({
     <div className="fixed inset-0 z-50">
       <div
         className="animate-fade-in absolute inset-0 bg-black/40 backdrop-blur-xs"
-        onClick={onClose}
+        onClick={() => void handleClose()}
       />
 
       <div className="animate-slide-in-right absolute inset-y-0 right-0 flex w-full max-w-4xl flex-col bg-(--md-sys-color-surface-container-high) shadow-2xl">
         <div className="flex items-center justify-between gap-3 border-b border-(--md-sys-color-outline-variant) px-4 py-4 sm:px-6 bg-(--md-sys-color-surface-container-high)">
           <div className="min-w-0">
-            <h2 className="text-lg font-bold text-(--md-sys-color-on-surface)">
-              Input Nilai
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-bold text-(--md-sys-color-on-surface)">
+                Input Nilai
+              </h2>
+              {status === "saving" && (
+                <span className="text-[11px] text-(--md-sys-color-on-surface-variant)">
+                  Menyimpan...
+                </span>
+              )}
+              {status === "saved" && (
+                <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                  Tersimpan otomatis
+                </span>
+              )}
+            </div>
             <p className="truncate text-xs text-(--md-sys-color-on-surface-variant)">
               {praktikum.label} &middot; {plug}
             </p>
           </div>
           <button
-            onClick={onClose}
+            onClick={() => void handleClose()}
             className="shrink-0 rounded-full p-2 text-lg leading-none text-(--md-sys-color-on-surface) hover:bg-(--md-sys-color-surface-container) transition-colors"
             aria-label="Tutup panel nilai"
           >
@@ -242,6 +475,21 @@ export default function NilaiSidePanel({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 space-y-4">
+          {saveError && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">
+              <span>{saveError}</span>
+              {canEdit && (
+                <Button
+                  variant="outlined"
+                  size="sm"
+                  onClick={() => void flushSave()}
+                >
+                  Coba Lagi
+                </Button>
+              )}
+            </div>
+          )}
+
           {isLoading ? (
             <p className="py-12 text-center text-xs text-(--md-sys-color-on-surface-variant)">
               Memuat...
@@ -444,26 +692,6 @@ export default function NilaiSidePanel({
                               ))}
                             </tbody>
                           </table>
-                        </div>
-
-                        <div className="flex flex-wrap items-center justify-end gap-3 border-t border-(--md-sys-color-outline-variant) bg-(--md-sys-color-surface-container-low) px-4 py-3">
-                          {savedId === item.id && (
-                            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                              Tersimpan.
-                            </span>
-                          )}
-                          <Button
-                            variant="filled"
-                            size="sm"
-                            onClick={() => handleSave(item)}
-                            disabled={!canEdit || savingId === item.id}
-                          >
-                            {!canEdit
-                              ? "Hanya lihat"
-                              : savingId === item.id
-                                ? "Menyimpan..."
-                                : "Simpan Nilai"}
-                          </Button>
                         </div>
                       </div>
                     )}

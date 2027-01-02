@@ -307,7 +307,7 @@ function Workspace({ slug }: { slug?: string }) {
               </h2>
               <p className="mt-1 text-xs text-(--md-sys-color-on-surface-variant)">
                 Mode komponen memakai Kategori Resmi tiap parameter/komponen.
-                Mode agenda memakai card pertemuan dan ujian.
+                Mode agenda memakai card pertemuan, ujian, dan tugas.
               </p>
             </div>
 
@@ -384,7 +384,7 @@ function Workspace({ slug }: { slug?: string }) {
                     Pemetaan Card Agenda
                   </h2>
                   <p className="mt-1 text-xs text-(--md-sys-color-on-surface-variant)">
-                    Tarik card pertemuan/ujian ke salah satu kolom kategori.
+                    Tarik card pertemuan/ujian/tugas ke salah satu kolom kategori.
                     {` ${kartuTerpetakan.length} card dipetakan, ${kartuBelumTerpetakan} belum.`}
                     {' '}Bobot card bersifat relatif di dalam kolomnya.
                   </p>
@@ -401,7 +401,7 @@ function Workspace({ slug }: { slug?: string }) {
 
               {kartu.length === 0 ? (
                 <p className="text-sm text-(--md-sys-color-on-surface-variant)">
-                  Belum ada pertemuan atau ujian di praktikum ini.
+                  Belum ada pertemuan, ujian, atau tugas di praktikum ini.
                 </p>
               ) : (
                 <EksporKampusBoard
@@ -418,9 +418,9 @@ function Workspace({ slug }: { slug?: string }) {
                 Mode Per Komponen
               </h2>
               <p className="text-xs text-(--md-sys-color-on-surface-variant)">
-                Ekspor memakai Kategori Resmi pada setiap parameter pertemuan
-                dan komponen ujian. Mapping agenda tetap disimpan dan tidak
-                dipakai sampai mode agenda dipilih.
+                Ekspor memakai Kategori Resmi pada setiap parameter pertemuan,
+                komponen ujian, dan parameter tugas. Mapping agenda tetap
+                disimpan dan tidak dipakai sampai mode agenda dipilih.
               </p>
             </Card>
           )}

@@ -13,11 +13,11 @@ import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, RotateCcw } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { LABEL_KATEGORI_RESMI } from "@/utils/ujian";
-import type { KategoriKampus } from "@/services";
+import type { KategoriKampus, TipeAgendaEkspor } from "@/services";
 
 export interface KartuAgenda {
   key: string;
-  tipe: "pertemuan" | "ujian";
+  tipe: TipeAgendaEkspor;
   id: number;
   kode: string;
   label: string;
@@ -90,7 +90,11 @@ function KartuItem({
           </div>
 
           <p className="mt-0.5 text-[10px] text-(--md-sys-color-on-surface-variant)">
-            {kartu.tipe === "pertemuan" ? "Pertemuan" : "Ujian"}
+            {kartu.tipe === "pertemuan"
+              ? "Pertemuan"
+              : kartu.tipe === "ujian"
+                ? "Ujian"
+                : "Tugas"}
             {kartu.plug ? ` · Plug ${kartu.plug}` : ""}
             {` · ${kartu.jumlahItem} item`}
           </p>

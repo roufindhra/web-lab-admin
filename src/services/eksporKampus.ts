@@ -17,9 +17,11 @@ export interface HurufMutu {
   huruf: string;
 }
 
+export type TipeAgendaEkspor = "pertemuan" | "ujian" | "tugas";
+
 export interface AgendaEkspor {
   key: string;
-  tipe: "pertemuan" | "ujian";
+  tipe: TipeAgendaEkspor;
   id: number;
   kode: string;
   label: string;
@@ -30,7 +32,7 @@ export interface AgendaEkspor {
 }
 
 export interface MappingAgenda {
-  tipe: "pertemuan" | "ujian";
+  tipe: TipeAgendaEkspor;
   id: number;
   kategori: KategoriKampus;
   bobot: number;

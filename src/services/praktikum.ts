@@ -68,6 +68,8 @@ export interface NilaiMahasiswa {
     mahasiswa_id: number
     // key: pertemuan id, lalu nama parameter
     nilai: Record<string, Record<string, number>>
+    // key: pertemuan id -> revisi baris
+    revisi?: Record<string, number>
 }
 
 export interface PraktikumPayload {
@@ -208,13 +210,16 @@ export const praktikumService = {
         plug: string,
         pertemuanId: number,
         nilai: Record<string, Record<string, number | null>>,
-    ): Promise<void> {
-        await api<void>(
+        revisi?: Record<string, number>,
+    ): Promise<Record<string, number>> {
+        const response = await api<{ revisi?: Record<string, number> }>(
             `/api/admin/praktikum/${encodeURIComponent(slug)}/plugs/${encodeURIComponent(plug)}/pertemuan/${pertemuanId}/nilai`,
             {
                 method: 'PUT',
-                body: JSON.stringify({ nilai }),
+                body: JSON.stringify({ nilai, revisi }),
+                silent: true,
             },
         )
+        return response.revisi ?? {}
     },
 }
